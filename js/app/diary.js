@@ -1,7 +1,7 @@
 import {demoMode} from './config.js';
 import {api, defaults} from './store.js';
 import {albumLabel} from './domain.js';
-import {initializeExtras, applyLanguage, DEFAULT_WEDDING_SONG} from './extras.js';
+import {initializeExtras, applyLanguage, pickRandomSong, startBuiltInWeddingSong, stopBuiltInWeddingSong} from './extras.js';
 const $ = s => document.querySelector(s), esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let photos=[],albums=[],settings=defaults(),cursor='',slides=[],index=0,timer=null,playing=false,loading=false;
 $('#demo-banner').hidden=!demoMode;
@@ -22,11 +22,69 @@ async function load(){
     }catch(error){$('#notice').textContent=error.message;$('#notice').hidden=false;render();$('#load-more').hidden=false;$('#load-more').textContent='Retry loading memories';}finally{loading=false;$('#load-more').disabled=false;}
 }
 $('#load-more').onclick=load;$('#side').onchange=render;$('#date').onchange=render;
-function syncLang(){if(document.documentElement.lang==='hi')applyLanguage('hi');}
-function show(){const p=slides[index];$('#slide-photo').src=p.src;$('#slide-photo').alt=p.caption||'Wedding memory';$('#slide-caption').textContent=p.caption||'A moment to keep.';$('#position').textContent=`${index+1} / ${slides.length}`;syncLang();}
-function pause(){clearInterval(timer);timer=null;playing=false;$('#play').textContent='Play';syncLang();}
-function play(){pause();playing=true;$('#play').textContent='Pause';syncLang();timer=setInterval(()=>{index=(index+1)%slides.length;show();},4500);}
-async function playMusic(){const fab=$('#music-toggle');if(fab?.classList.contains('is-playing'))fab.click();try{await $('#music').play();$('#sound').textContent='Music on';$('#music-status').textContent='';}catch(_){$('#sound').textContent='Music off';$('#music-status').textContent='Music could not play. Check the track URL or try the music button again.';}syncLang();}
+function syncLang(){updateSongBadge();if(document.documentElement.lang==='hi')applyLanguage('hi');}
+const FRAMES=['frame-gold','frame-polaroid','frame-editorial','frame-soft','frame-full'];
+const TRANSITIONS=['trans-zoom','trans-slide-up','trans-slide-left','trans-fade'];
+let currentTrack=null,soundActive=false;
+
+function renderProgress(){
+    const bar=$('#slide-progress');if(!bar)return;
+    const count=Math.min(slides.length,30);
+    bar.innerHTML=Array.from({length:count},(_,i)=>{
+        const state=i<index?'done':i===index?(playing?'active playing':'active'):'';
+        return `<span class="progress-seg ${state}"><i></i></span>`;
+    }).join('');
+}
+
+function updateSongBadge(){
+    const badge=$('#slide-song');if(!badge)return;
+    const isHi=document.documentElement.lang==='hi';
+    const label=currentTrack?(isHi?(currentTrack.hi||currentTrack.title):currentTrack.title):(isHi?'गीत बदलें':'Change Song');
+    badge.textContent='♪ '+label;
+}
+
+function show(){
+    const p=slides[index],frameEl=$('#slide-frame');
+    $('#slide-photo').src=p.src;$('#slide-photo').alt=p.caption||'Wedding memory';
+    $('#slide-backdrop').src=p.src;
+    $('#slide-caption').textContent=p.caption||'A moment to keep.';
+    $('#position').textContent=`${index+1} / ${slides.length}`;
+    if(frameEl){
+        const frame=FRAMES[index%FRAMES.length],trans=TRANSITIONS[index%TRANSITIONS.length];
+        frameEl.className='slide-frame '+frame;
+        void frameEl.offsetWidth;
+        frameEl.classList.add(trans);
+    }
+    renderProgress();
+    syncLang();
+}
+function pause(){clearInterval(timer);timer=null;playing=false;$('#play').textContent='Play';renderProgress();syncLang();}
+function play(){pause();playing=true;$('#play').textContent='Pause';renderProgress();syncLang();timer=setInterval(()=>{index=(index+1)%slides.length;show();},4500);}
+function stopAllSlideAudio(){
+    soundActive=false;
+    $('#music').pause();
+    stopBuiltInWeddingSong();
+    $('#sound').textContent='Music off';
+    syncLang();
+}
+async function playTrack(track){
+    const fab=$('#music-toggle');if(fab?.classList.contains('is-playing'))fab.click();
+    stopBuiltInWeddingSong();
+    $('#music').pause();$('#music').removeAttribute('src');$('#music').load();
+    currentTrack=track||pickRandomSong(currentTrack?.id);
+    updateSongBadge();
+    if(currentTrack.src){
+        $('#music').src=currentTrack.src;
+        try{await $('#music').play();soundActive=true;$('#sound').textContent='Music on';$('#music-status').textContent='';syncLang();return;}
+        catch(_){/* Fall back to built-in instrumental */}
+    }
+    if(currentTrack.notes){
+        soundActive=await startBuiltInWeddingSong(currentTrack);
+        $('#sound').textContent=soundActive?'Music on':'Music off';
+        $('#music-status').textContent='';
+        syncLang();
+    }
+}
 document.addEventListener('click',event=>{
     const button=event.target.closest('[data-album],[data-memory-photo]');if(!button)return;
     const date=button.dataset.album;
@@ -37,21 +95,38 @@ document.addEventListener('click',event=>{
     const album=date?albums.find(a=>a.date===date):null;
     delete $('#slide-title').dataset.enOriginal;
     $('#slide-title').textContent=date?(album?.title||albumLabel(date,settings.startDate)):'Shared Memories';
+    const customUrl=album?.musicUrl||settings.musicUrl;
+    const chosen=customUrl?{id:'custom',title:'Album Song',hi:'एल्बम गीत',src:customUrl}:pickRandomSong(currentTrack?.id);
+    currentTrack=chosen;
+    updateSongBadge();
+    $('#music-status').textContent='';$('#sound').hidden=false;$('#sound').textContent='Music off';
     show();$('#slideshow').showModal();
-    if(date)play();else pause();
-    const track=album?.musicUrl||settings.musicUrl||DEFAULT_WEDDING_SONG;
-    $('#music-status').textContent='';$('#sound').hidden=!track;$('#music').pause();$('#music').removeAttribute('src');$('#music').load();$('#sound').textContent='Music off';
-    if(track){$('#music').src=track;if(date)playMusic();}
+    if(date){play();playTrack(chosen);}else pause();
     syncLang();
 });
-$('#play').onclick=()=>{if(playing){pause();$('#music').pause();$('#sound').textContent='Music off';}else play();};
-$('#next').onclick=()=>{index=(index+1)%slides.length;show();};$('#previous').onclick=()=>{index=(index-1+slides.length)%slides.length;show();};
-$('#sound').onclick=()=>{if($('#music').paused)playMusic();else{$('#music').pause();$('#sound').textContent='Music off';}};
-$('#slideshow .dialog-close').onclick=()=>$('#slideshow').close();$('#slideshow').addEventListener('close',()=>{pause();$('#music').pause();});
-let touchStartX=0;
-$('.slide-stage').addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0]?.clientX||0;},{passive:true});
-$('.slide-stage').addEventListener('touchend',e=>{const dx=(e.changedTouches[0]?.clientX||0)-touchStartX;if(Math.abs(dx)>45)(dx<0?$('#next'):$('#previous')).click();},{passive:true});
-document.addEventListener('keydown',event=>{if(!$('#slideshow').open)return;if(event.key==='ArrowRight')$('#next').click();if(event.key==='ArrowLeft')$('#previous').click();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();$('#music').pause();$('#sound').textContent='Music off';}});
+$('#slide-song').onclick=()=>{playTrack(pickRandomSong(currentTrack?.id));};
+$('#play').onclick=()=>{if(playing){pause();stopAllSlideAudio();}else{play();if(!soundActive)playTrack(currentTrack);}};
+$('#next').onclick=()=>{index=(index+1)%slides.length;show();if(playing)play();};
+$('#previous').onclick=()=>{index=(index-1+slides.length)%slides.length;show();if(playing)play();};
+$('#sound').onclick=()=>{if(soundActive)stopAllSlideAudio();else playTrack(currentTrack);};
+$('#slideshow .dialog-close').onclick=()=>$('#slideshow').close();
+$('#slideshow').addEventListener('close',()=>{pause();stopAllSlideAudio();});
+let touchStartX=0,touchStartY=0;
+$('.slide-stage').addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0]?.clientX||0;touchStartY=e.changedTouches[0]?.clientY||0;},{passive:true});
+$('.slide-stage').addEventListener('touchend',e=>{
+    const dx=(e.changedTouches[0]?.clientX||0)-touchStartX;
+    const dy=(e.changedTouches[0]?.clientY||0)-touchStartY;
+    if(Math.abs(dx)>40||Math.abs(dy)>45){
+        const forward=Math.abs(dy)>Math.abs(dx)?dy<0:dx<0;
+        (forward?$('#next'):$('#previous')).click();
+        return;
+    }
+    const rect=$('.slide-stage').getBoundingClientRect();
+    const x=(e.changedTouches[0]?.clientX||0)-rect.left;
+    (x<rect.width*0.3?$('#previous'):$('#next')).click();
+},{passive:true});
+document.addEventListener('keydown',event=>{if(!$('#slideshow').open)return;if(event.key==='ArrowRight'||event.key==='ArrowDown')$('#next').click();if(event.key==='ArrowLeft'||event.key==='ArrowUp')$('#previous').click();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();stopAllSlideAudio();}});
+window.addEventListener('wedding:uploaded',()=>{load();});
 await load();
 initializeExtras(settings);

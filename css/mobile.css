@@ -19,7 +19,8 @@
     .mobile-bottom-nav .nav-upload {color:#80664a;}
     .mobile-bottom-nav [aria-current],.mobile-bottom-nav [aria-expanded=true] {color:#725337;background:#efe8dd;}
     .mobile-invitation .home-section,.mobile-invitation .hero-fullscreen {height:calc(100svh - var(--mobile-bottom))!important;min-height:560px!important;}
-    .mobile-invitation .home-account-links {display:none;}
+    .mobile-invitation .home-account-links {position:absolute!important;top:24px!important;right:76px!important;left:auto!important;z-index:20;display:flex!important;}
+    .mobile-invitation .top-profile-btn {min-height:40px;padding:8px 13px;}
     .mobile-invitation .intro {left:22px;right:22px;bottom:105px;max-width:none;}
     .mobile-invitation .intro-title {font-size:clamp(40px,11vw,64px)!important;line-height:1.1!important;letter-spacing:-1px!important;overflow-wrap:break-word;}
     .mobile-invitation .wedding-heading {font-size:clamp(24px,6.5vw,36px)!important;line-height:1.2!important;letter-spacing:0!important;}
@@ -100,6 +101,7 @@
     /* Phone-only clutter cleanup for Memories/Albums, Invitation & Upload/Login */
     .mobile-invitation #public-moments>p {display:none;}
     .mobile-diary .diary-header {padding:10px 14px;}
+    .mobile-diary .diary-header nav {display:flex!important;gap:12px;align-items:center;font-size:11px;}
     .mobile-diary .diary-intro,.mobile-diary .diary-albums-heading p,.mobile-diary .section-heading p {display:none!important;}
     .mobile-diary .section-heading {margin:10px 0 8px;}
     .mobile-diary .diary-photo {min-height:0;}

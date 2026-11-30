@@ -26,7 +26,8 @@ $(function() {
 	
 	
 	function finishWeddingLoading() {
-		// 1. preloader
+		// Wait for image-aware loader & audio entrance controller when mounted.
+		if (window.__weddingLoaderControlled || document.getElementById("loader-actions")) return;
 		$("#preloader").fadeOut(600);
 		$(".preloader-bg").delay(400).fadeOut(600);
     }

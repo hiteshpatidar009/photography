@@ -49,7 +49,7 @@
 
             <div id="preloader-status">
 
-                <div class="wedding-loader" role="status" aria-label="Loading wedding memories"><span class="loader-ring"></span><svg class="loader-flower" viewBox="0 0 64 28" width="52" height="22" aria-hidden="true"><path d="M32 4c3 5 2 11 0 14-2-3-3-9 0-14z" fill="#e8be74"/><path d="M21 9c5 1 9 6 10 9-4 0-9-4-10-9z" fill="#f3b7aa"/><path d="M43 9c-5 1-9 6-10 9 4 0 9-4 10-9z" fill="#f3b7aa"/><circle cx="32" cy="19" r="2.2" fill="#bfa77e"/></svg><span class="loader-monogram">T <i>&</i> S</span><small>A little closer to forever</small><span class="loader-petal p1"></span><span class="loader-petal p2"></span><span class="loader-petal p3"></span><span class="loader-petal p4"></span></div>
+                <div class="wedding-loader" role="status" aria-label="Loading wedding memories"><div class="loader-emblem"><span class="loader-ring"></span><span class="loader-ring-inner"></span><svg class="loader-flower" viewBox="0 0 84 36" width="68" height="28" aria-hidden="true"><path d="M42 4c4 7 2 14 0 18-2-4-4-11 0-18z" fill="#e8be74"/><path d="M27 10c7 2 12 8 13 12-5 0-11-5-13-12z" fill="#f3b7aa"/><path d="M57 10c-7 2-12 8-13 12 5 0 11-5 13-12z" fill="#f3b7aa"/><path d="M18 19c6 0 12 4 14 7-5 2-11 0-14-7z" fill="#e8be74"/><path d="M66 19c-6 0-12 4-14 7 5 2 11 0 14-7z" fill="#e8be74"/><circle cx="42" cy="24" r="3" fill="#80664a"/></svg><span class="loader-monogram">T <i>&</i> S</span><span class="loader-petal p1"></span><span class="loader-petal p2"></span><span class="loader-petal p3"></span><span class="loader-petal p4"></span></div><p class="loader-couple">TARUN &amp; SHELU &middot; FEB 2027</p><div class="loader-progress" aria-hidden="true"><i id="loader-progress-fill"></i></div><small id="loader-status">Loading wedding memories…</small><div id="loader-actions" class="loader-actions" hidden><button type="button" id="enter-with-music" class="loader-enter-btn">Open Invitation · Play Music ♪</button><button type="button" id="enter-silent" class="loader-silent-btn">Continue without sound</button></div></div>
 
                 <div class="preloader-position loader">
 
@@ -61,7 +61,7 @@
 
         </div>
 
-        <script>setTimeout(function(){document.getElementById('preloader').style.display='none';document.querySelector('.preloader-bg').style.display='none';},1800);</script>
+        <script>setTimeout(function(){if(!window.__weddingLoaderControlled){var p=document.getElementById('preloader'),b=document.querySelector('.preloader-bg');if(p)p.style.display='none';if(b)b.style.display='none';}},8000);</script>
         <!-- preloader end -->
 
         <!-- logo start -->
@@ -222,9 +222,7 @@
 
             <nav class="home-account-links" aria-label="Account access">
 
-                <a href="admin.html" class="home-admin-login"><span class="ion-person" aria-hidden="true"></span> Admin Login</a>
-
-                <a href="admin.html" class="home-family-login">Family Login</a>
+                <a href="admin.html" class="top-profile-btn" aria-label="Open profile and family studio" title="Profile & Studio"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"/></svg><span>Profile</span></a>
 
             </nav>
 
