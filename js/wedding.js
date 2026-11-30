@@ -12,7 +12,7 @@
         const map = safeUrl(event.mapUrl);
         return `<article class="wedding-event event-${escape(event.image)}">
             <div class="event-picture"><img src="${escape(event.photo || 'img/wedding/'+event.image+'.svg')}" alt="${event.photo ? escape(event.name) : 'Decorative '+escape(event.name)+' illustration'}" loading="lazy"><time datetime="${escape(event.date)}"><strong>${escape(event.date.slice(-2))}</strong><span>${escape(date.toLocaleDateString('en-GB',{month:'short',year:'numeric'}))}</span></time></div>
-            <div class="event-body"><span class="event-hindi" lang="hi">${escape(event.hindi)}</span><h3>${escape(event.name)}</h3><p class="event-time">${escape(event.time || 'Time to be announced')}</p>${event.theme ? `<span class="dress-tag">${escape(event.theme)}</span>` : ''}<p class="event-venue">${escape(event.venue || 'Venue to be announced')}</p>${map ? `<a href="${escape(map)}" target="_blank" rel="noopener" class="site-text-link">Directions ?</a>` : ''}</div>
+            <div class="event-body"><span class="event-hindi" lang="hi">${escape(event.hindi)}</span><h3>${escape(event.name)}</h3><p class="event-time">${escape(event.time || 'Time to be announced')}</p>${event.theme ? `<span class="dress-tag">${escape(event.theme)}</span>` : ''}<p class="event-venue">${escape(event.venue || 'Venue to be announced')}</p>${map ? `<a href="${escape(map)}" target="_blank" rel="noopener" class="site-text-link">Directions</a>` : ''}</div>
         </article>`;
     }).join('');
     document.querySelectorAll('[data-story]').forEach(el => { el.textContent = config.story[el.dataset.story]; });

@@ -51,6 +51,18 @@ test('banner settings preserve order, deduplicate IDs and validate shading',()=>
     assert.throws(()=>validateSettings({...base,bannerOverlay:100}),/shading/);
 });
 
+test('Love in pictures settings preserve order, deduplicate IDs and validate text',()=>{
+    const base={startDate:'2027-02-08',events:[]};
+    const a='a'.repeat(64), b='b'.repeat(64);
+    const settings=validateSettings({...base,lovePhotoIds:[b,a,b],loveEyebrow:'SPECIAL MOMENTS',loveHeading:'Our Story In Photos',loveNote:'Cherished forever'});
+    assert.deepEqual(settings.lovePhotoIds,[b,a]);
+    assert.equal(settings.loveEyebrow,'SPECIAL MOMENTS');
+    assert.equal(settings.loveHeading,'Our Story In Photos');
+    assert.equal(settings.loveNote,'Cherished forever');
+    assert.throws(()=>validateSettings({...base,lovePhotoIds:['../users/admin']}),/Love in pictures photos/);
+    assert.throws(()=>validateSettings({...base,lovePhotoIds:Array(6).fill(a)}),/Love in pictures photos/);
+});
+
 test('wedding photo settings allow HTTPS only',()=>{
  const base={startDate:'2027-02-08',events:[]};
  for(const field of ['couplePhoto','groomPhoto','bridePhoto','venuePhoto']){

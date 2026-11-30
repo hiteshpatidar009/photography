@@ -8,7 +8,7 @@ import api from '../api/index.js';
 Object.assign(process.env, await loadEnv());
 await import('./build.mjs');
 const directory = join(root,'dist');
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.json':'application/json'};
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.ico':'image/x-icon','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.json':'application/json'};
 const server = createServer(async (req,res) => {
     try {
         const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost:8765'));
@@ -28,4 +28,4 @@ const server = createServer(async (req,res) => {
         res.end(req.method==='HEAD'?undefined:await readFile(target));
     }catch(error){res.writeHead(error.code==='ENOENT'?404:500);res.end(error.code==='ENOENT'?'Not found':'Unable to serve request.');}
 });
-server.listen(Number(process.env.PORT||8765),'127.0.0.1',()=>console.log(`Local website + API: http://127.0.0.1:${server.address().port}/admin.html${process.argv.includes('--demo')?' (local demo)':''}`));
+server.listen(Number(process.env.PORT||8765),()=>console.log(`Local website + API: http://localhost:${server.address().port}/admin.html${process.argv.includes('--demo')?' (local demo)':''}`));

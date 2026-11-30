@@ -4,16 +4,19 @@
     :root {--mobile-nav-height:68px;--mobile-bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px));}
     html {scroll-padding-bottom:calc(var(--mobile-bottom) + 20px);}
     body {padding-bottom:var(--mobile-bottom);overflow-x:clip;}
+    body.mobile-invitation,body.mobile-diary {background:#eee9dd;}
+    .mobile-studio .studio-main {padding-bottom:calc(var(--mobile-bottom) + 48px)!important;}
     *,*::before,*::after {box-sizing:border-box;}
     input,select,textarea {font-size:16px!important;max-width:100%;}
     button,input,select {min-height:44px;}
     textarea {min-height:100px;}
     a,button {-webkit-tap-highlight-color:rgba(173,148,110,.2);touch-action:manipulation;}
     :focus-visible {outline:2px solid #8d6941;outline-offset:3px;}
-    .mobile-bottom-nav {position:fixed;bottom:0;left:0;right:0;z-index:1000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--mobile-bottom);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#fffefbf7;border-top:1px solid #e4ddd3;box-shadow:0 -4px 22px #0000000a;backdrop-filter:blur(14px);}
+    .mobile-bottom-nav {position:fixed;bottom:0;left:0;right:0;z-index:1000;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;height:var(--mobile-bottom);padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));background:#fffefbf7;border-top:1px solid #e4ddd3;box-shadow:0 -4px 22px #0000000a;backdrop-filter:blur(14px);}
     .mobile-bottom-nav[hidden] {display:none!important;}
-    .mobile-bottom-nav a,.mobile-bottom-nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:5px 2px;border:0;border-radius:12px;background:transparent;color:#625b53;font:600 10px/1.2 'Raleway',sans-serif;letter-spacing:.01em;text-decoration:none;}
-    .mobile-bottom-nav svg {width:22px;height:22px;}
+    .mobile-bottom-nav a,.mobile-bottom-nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:5px 2px;border:0;border-radius:12px;background:transparent;color:#625b53;font:600 9.5px/1.2 'Raleway',sans-serif;letter-spacing:.01em;text-decoration:none;white-space:nowrap;}
+    .mobile-bottom-nav svg {width:20px;height:20px;flex-shrink:0;}
+    .mobile-bottom-nav .nav-upload {color:#80664a;}
     .mobile-bottom-nav [aria-current],.mobile-bottom-nav [aria-expanded=true] {color:#725337;background:#efe8dd;}
     .mobile-invitation .home-section,.mobile-invitation .hero-fullscreen {height:calc(100svh - var(--mobile-bottom))!important;min-height:560px!important;}
     .mobile-invitation .home-account-links {display:none;}
@@ -89,9 +92,30 @@
     .mobile-invitation .wedding-hero-link {display:flex!important;align-items:center;justify-content:center;min-height:50px;width:100%;max-width:340px;padding:15px 18px!important;margin-top:0!important;border:1px solid #e6d6ba!important;border-radius:12px!important;background:#f0e4ce;color:#302a21!important;font-family:'Raleway',sans-serif;font-size:10px!important;font-weight:700;letter-spacing:.09em!important;line-height:1.5;text-align:center;box-shadow:0 6px 24px #0002;}
     .mobile-invitation .wedding-hero-link:active {background:#dfcaa6;transform:translateY(1px);}
     .mobile-invitation .bottom-credits {left:24px!important;bottom:28px!important;font-family:'Raleway',sans-serif;font-size:8px!important;line-height:1.6;letter-spacing:.09em;color:#d4cdbc;}
-    .mobile-invitation .logo {left:24px!important;top:28px!important;}
-    .mobile-invitation .round-menu {top:24px!important;right:20px!important;}
+    .mobile-invitation .logo {left:24px!important;top:28px!important;position:absolute!important;}
+    .mobile-invitation .round-menu {top:24px!important;right:20px!important;position:absolute!important;}
+    .mobile-invitation .to-top-arrow {display:none!important;}
     .mobile-bottom-nav {border-radius:18px 18px 0 0;box-shadow:0 -5px 25px #00000014;}
     .mobile-bottom-nav [aria-current] {background:#f1e9dc;color:#705538;}
+    /* Phone-only clutter cleanup for Memories/Albums, Invitation & Upload/Login */
+    .mobile-invitation #public-moments>p {display:none;}
+    .mobile-diary .diary-header {padding:10px 14px;}
+    .mobile-diary .diary-intro,.mobile-diary .diary-albums-heading p,.mobile-diary .section-heading p {display:none!important;}
+    .mobile-diary .section-heading {margin:10px 0 8px;}
+    .mobile-diary .diary-photo {min-height:0;}
+    .mobile-studio .topbar,.mobile-studio .login-panel>div:first-child,.mobile-studio .login-photo-col,.mobile-studio .login-art,.mobile-studio .login-card .eyebrow,.mobile-studio .page-heading .eyebrow,.mobile-studio #dropzone,.mobile-studio .upload-aside,.mobile-studio .overview-grid .panel {display:none!important;}
+    .mobile-studio .sidebar {padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .mobile-studio .brand {font-size:24px;}
+    .mobile-studio .brand small {display:none;}
+    .mobile-studio .sidebar-bottom {margin-top:0;gap:12px;font-size:11px;}
+    .mobile-studio .login-panel {padding:14px 0 24px!important;}
+    .mobile-studio .login-card {margin-top:4px;padding:20px 16px;border-radius:14px;}
+    .mobile-studio .login-card h2 {font-size:26px;margin-bottom:6px;}
+    .mobile-studio .login-card p {margin-bottom:14px;}
+    .mobile-studio .page-heading {margin:12px 0 10px;}
+    .mobile-studio .page-heading h1 {font-size:26px;margin-bottom:4px;}
+    .mobile-studio .stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+    .mobile-studio .stat {padding:12px;}
+    .mobile-studio .stat strong {font-size:26px;margin:4px 0;}
 }
 @media(max-width:360px){.mobile-invitation .intro{left:20px;right:20px;gap:13px;bottom:74px;}.mobile-invitation .intro-title{font-size:38px!important;}.mobile-invitation .bottom-credits{left:20px!important;}}

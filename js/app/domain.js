@@ -1,3 +1,4 @@
+import {PHOTO_SLOTS, photoDisplay, mapEmbedUrl} from './site-media.js';
 export const ROLES = ['admin', 'groom', 'bride', 'guest'];
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const INDIA = 'Asia/Kolkata';
@@ -22,6 +23,8 @@ export function validateSettings(input) {
     const result = {};
     for (const key of ['coupleNames', 'groomName', 'brideName', 'groomBio', 'brideBio', 'headline', 'welcome', 'venue', 'contactName', 'contactPhone', 'rsvpMessage']) result[key] = text(input[key], 1500);
     for (const key of ['mapUrl', 'rsvpUrl', 'heroPhoto', 'adminBackground', 'musicUrl', 'couplePhoto', 'groomPhoto', 'bridePhoto', 'venuePhoto']) result[key] = httpsUrl(input[key]);
+    result.mapEmbedUrl = mapEmbedUrl(input.mapEmbedUrl);
+    result.photoDisplay = Object.fromEntries(PHOTO_SLOTS.filter(slot => !slot.fixed).map(({name}) => [name, photoDisplay(input.photoDisplay?.[name])]));
     const bannerIds = input.bannerPhotoIds ?? [];
     requireValue(Array.isArray(bannerIds) && bannerIds.length <= 24 && bannerIds.every(id => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id)), 'Choose up to 24 valid banner photos.');
     result.bannerPhotoIds = [...new Set(bannerIds)];
@@ -30,6 +33,12 @@ export function validateSettings(input) {
     requireValue(Number.isFinite(result.bannerOverlay) && result.bannerOverlay >= 20 && result.bannerOverlay <= 75, 'Banner shading must be between 20 and 75.');
     result.bannerKicker = text(input.bannerKicker ?? 'Together with our families', 150);
     result.bannerLinkText = text(input.bannerLinkText ?? 'Explore the celebrations', 150);
+    const loveIds = input.lovePhotoIds ?? [];
+    requireValue(Array.isArray(loveIds) && loveIds.length <= 5 && loveIds.every(id => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id)), 'Choose up to 5 valid Love in pictures photos.');
+    result.lovePhotoIds = [...new Set(loveIds)];
+    result.loveEyebrow = text(input.loveEyebrow ?? 'OUR FAVOURITE LITTLE MOMENTS', 150);
+    result.loveHeading = text(input.loveHeading ?? 'Love, in pictures', 150);
+    result.loveNote = text(input.loveNote ?? '', 300);
     result.story = {meeting: text(input.story?.meeting, 3000), memories: text(input.story?.memories, 3000)};
     requireValue(validDate(input.startDate), 'Choose a valid diary start date.');
     result.startDate = input.startDate;
@@ -37,8 +46,31 @@ export function validateSettings(input) {
     requireValue(Array.isArray(input.events) && input.events.length <= 20, 'Maximum 20 events.');
     result.events = input.events.map(e => {
         requireValue(validDate(e.date) && text(e.name), 'Each event needs a name and valid date.');
-        return {name: text(e.name, 100), hindi: text(e.hindi, 100), date: e.date, theme: text(e.theme), venue: text(e.venue), time: text(e.time, 100), mapUrl: httpsUrl(e.mapUrl), photo: httpsUrl(e.photo), image: ['blessings', 'haldi', 'mehendi', 'ganga', 'sangeet'].includes(e.image) ? e.image : 'blessings'};
+        return {name: text(e.name, 100), hindi: text(e.hindi, 100), date: e.date, theme: text(e.theme), venue: text(e.venue), time: text(e.time, 100), mapUrl: httpsUrl(e.mapUrl), photo: httpsUrl(e.photo), photoDisplay: photoDisplay(e.photoDisplay), image: ['blessings', 'haldi', 'mehendi', 'ganga', 'sangeet'].includes(e.image) ? e.image : 'blessings'};
     }).sort((a, b) => a.date.localeCompare(b.date));
+    return result;
+}
+// Only previously uploaded local demo images may bypass the HTTPS rule.
+export function validateDemoSettings(input, photos) {
+    const draft = structuredClone(input), known = new Set(photos.map(photo => photo.src));
+    const local = [];
+    const preserve = (object, key, target) => {
+        if (object?.[key]?.startsWith('data:image/') && known.has(object[key])) {
+            local.push({target, value: object[key]}); object[key] = '';
+        }
+    };
+    for (const {name} of PHOTO_SLOTS) preserve(draft, name, {name});
+    for (const event of draft.events || []) preserve(event, 'photo', {event});
+    // Restore before sorting by pairing validated events in original order.
+    const events = draft.events || [];
+    const result = validateSettings({...draft, events: []});
+    result.events = events.map(event => validateSettings({...draft, events: [event]}).events[0]);
+    for (const {target, value} of local) {
+        if (target.name) result[target.name] = value;
+        else result.events[events.indexOf(target.event)].photo = value;
+    }
+    requireValue(events.length <= 20, 'Maximum 20 events.');
+    result.events.sort((a,b) => a.date.localeCompare(b.date));
     return result;
 }
 export function assertUpload(user, settings) {

@@ -1,0 +1,51 @@
+{
+  "name": "Tarun & Shelu · Wedding",
+  "short_name": "Tarun & Shelu",
+  "description": "Wedding invitation, celebrations, daily albums, and shared memories for Tarun & Shelu.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "icons": [
+    {
+      "src": "/img/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/img/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/img/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Albums & Memories",
+      "short_name": "Memories",
+      "url": "/diary.html",
+      "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Upload Photo",
+      "short_name": "Upload",
+      "url": "/admin.html#upload",
+      "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Wedding Events",
+      "short_name": "Events",
+      "url": "/index.html#services",
+      "icons": [{ "src": "/img/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

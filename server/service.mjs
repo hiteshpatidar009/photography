@@ -42,7 +42,14 @@ async function auditWrite(db, user, action, target, writes = []) {
     const record = {id, actor: user.uid, name: user.name, action, target, createdAt: new Date().toISOString()};
     await db.request(':commit', {writes: [...writes, ['audit/' + id, record]].map(([path, value]) => db.write(path, value))});
 }
-async function upload(request, user, db, env) {
+async function hostImage(bytes, hash, env) {
+    const outgoing = new FormData(); outgoing.set('image', new Blob([bytes], {type: 'image/jpeg'}), hash + '.jpg');
+    const response = await fetch(`https://api.imgbb.com/1/upload?key=${env.IMGBB_API_KEY}`, {method: 'POST', body: outgoing, signal: AbortSignal.timeout(25000)});
+    const data = await response.json();
+    requireValue(response.ok && data.success && data.data?.url, 'Image hosting is unavailable. Retry later.', 502);
+    return {src: httpsUrl(data.data.url), thumbnail: httpsUrl(data.data.medium?.url || data.data.display_url || data.data.thumb?.url || data.data.url), deleteUrl: httpsUrl(data.data.delete_url)};
+}
+async function upload(request, user, db, env, website = false) {
     requireValue(Number(request.headers.get('Content-Length') || 0) <= MAX_IMAGE_BYTES + 20000, 'Photo is too large.', 413);
     // Bound the stream even when the client omits Content-Length.
     requireValue(env.IMGBB_API_KEY, 'Image uploads are not configured yet.', 503);
@@ -55,6 +62,13 @@ async function upload(request, user, db, env) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const dimensions = jpegDimensions(bytes);
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+    if (website) {
+        const path = 'site-images/' + hash, existing = await db.get(path);
+        if (existing?.src) return json({photo: publicPhoto(existing)});
+        const photo = {id: hash, owner: user.uid, caption: text(form.get('caption'), 500), ...dimensions, ...await hostImage(bytes, hash, env), createdAt: new Date().toISOString()};
+        await auditWrite(db, user, 'website-image.upload', hash, [[path, photo]]);
+        return json({photo: publicPhoto(photo)});
+    }
     const day = indiaDay(); const date = text(form.get('date'), 10);
     requireValue(validDate(date) && date <= day, 'Choose today or an earlier memory date.');
     const photoPath = 'photos/' + hash;
@@ -72,11 +86,7 @@ async function upload(request, user, db, env) {
         return {writes: [[photoPath, record]], result: record};
     });
     try {
-        const outgoing = new FormData(); outgoing.set('image', new Blob([bytes], {type: 'image/jpeg'}), hash + '.jpg');
-        const response = await fetch(`https://api.imgbb.com/1/upload?key=${env.IMGBB_API_KEY}`, {method: 'POST', body: outgoing, signal: AbortSignal.timeout(25000)});
-        const data = await response.json();
-        requireValue(response.ok && data.success && data.data?.url, 'Image hosting is unavailable. Retry later.', 502);
-        const published = {...photo, status: 'published', src: httpsUrl(data.data.url), thumbnail: httpsUrl(data.data.thumb?.url || data.data.url), deleteUrl: httpsUrl(data.data.delete_url), publishedAt: new Date().toISOString()};
+        const published = {...photo, status: 'published', ...await hostImage(bytes, hash, env), publishedAt: new Date().toISOString()};
         await auditWrite(db, user, 'photo.upload', hash, [[photoPath, published]]);
         return json({photo: publicPhoto(published)});
     } catch (error) {
@@ -88,9 +98,24 @@ export async function route(request, env) {
     const url = new URL(request.url), path = url.pathname.replace(/\/$/, '') || '/';
     const db = new Firestore(env);
     if (path === '/public' && request.method === 'GET') {
-        const [settings, photos, albums] = await Promise.all([db.get('settings/site'), db.list('photos', url.searchParams.get('cursor') || '', 50), db.list('albums', '', 1000)]);
+        const home = url.searchParams.get('home') === '1', settingsOnly = url.searchParams.get('view') === 'settings';
+        if (settingsOnly) return json({settings: await db.get('settings/site')});
+        const [settings, photos, albums] = await Promise.all([db.get('settings/site'), home ? {items: [], cursor: ''} : db.list('photos', url.searchParams.get('cursor') || '', 24), db.list('albums', '', 1000)]);
         const hiddenDates = new Set(albums.items.filter(x => x.archived).map(x => x.date));
-        const featured = url.searchParams.get('home') === '1' ? (await db.query('photos', 'featured', true, 50)).filter(p => p.status === 'published' && !hiddenDates.has(p.date)).slice(0,12).map(publicPhoto) : [];
+        const loveIds = (settings?.lovePhotoIds || []).slice(0, 5).filter(id => /^[a-f0-9]{64}$/.test(id));
+        let featured = [];
+        if (loveIds.length) {
+            const lovePhotos = await Promise.all(loveIds.map(id => db.get('photos/' + id)));
+            featured = lovePhotos.filter(p => p?.status === 'published' && !hiddenDates.has(p.date)).slice(0, 5).map(publicPhoto);
+        } else if (home) {
+            const queryFeatured = (await db.query('photos', 'featured', true, 50)).filter(p => p.status === 'published' && !hiddenDates.has(p.date)).slice(0, 5).map(publicPhoto);
+            if (queryFeatured.length) {
+                featured = queryFeatured;
+            } else if (settings?.bannerPhotoIds?.length) {
+                const bannerPhotos = await Promise.all(settings.bannerPhotoIds.slice(0, 5).filter(id => /^[a-f0-9]{64}$/.test(id)).map(id => db.get('photos/' + id)));
+                featured = bannerPhotos.filter(p => p?.status === 'published' && !hiddenDates.has(p.date)).slice(0, 5).map(publicPhoto);
+            }
+        }
         const banner = url.searchParams.get('home') === '1' ? (await Promise.all((settings?.bannerPhotoIds || []).slice(0,24).filter(id => /^[a-f0-9]{64}$/.test(id)).map(id => db.get('photos/' + id)))).filter(p => p?.status === 'published' && !hiddenDates.has(p.date)).map(publicPhoto) : [];
         return json({settings, banner, photos: photos.items.filter(p => p.status === 'published' && !hiddenDates.has(p.date)).map(publicPhoto), featured, albums: albums.items.filter(x => !x.archived), cursor: photos.cursor});
     }
@@ -104,6 +129,7 @@ export async function route(request, env) {
         return json({items: photos.map(({deleteUrl, ...photo}) => photo)});
     }
     adminOnly(user);
+    if (path === '/admin/site-image' && request.method === 'POST') return upload(request, user, db, env, true);
     if (path === '/admin/download' && request.method === 'GET') {
         const id = url.searchParams.get('id');
         requireValue(/^[a-f0-9]{64}$/.test(id), 'Invalid photo ID.');
@@ -117,7 +143,7 @@ export async function route(request, env) {
     }
     if (path === '/admin/list' && request.method === 'GET') {
         const collection = url.searchParams.get('collection');
-        requireValue(['photos','albums','users','audit'].includes(collection), 'Unknown collection.');
+        requireValue(['photos','albums','users','audit','site-images'].includes(collection), 'Unknown collection.');
         return json(await db.list(collection, url.searchParams.get('cursor') || '', 50));
     }
     if (path === '/admin/settings' && request.method === 'POST') {

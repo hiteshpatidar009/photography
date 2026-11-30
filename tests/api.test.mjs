@@ -12,7 +12,7 @@ Firestore.prototype.request=async function(path,body){assert.equal(path,':commit
 const env={FIREBASE_PROJECT_ID:'test',FIREBASE_API_KEY:'test',FIREBASE_CLIENT_EMAIL:'server@test',FIREBASE_PRIVATE_KEY:'test',IMGBB_API_KEY:'test',ADMIN_UID:'root'};
 const identities={root:{localId:'root',emailVerified:true,email:'root@test'},guest:{localId:'guest',emailVerified:true,email:'guest@test'},bride:{localId:'bride',emailVerified:true,email:'bride@test'},unverified:{localId:'unverified',emailVerified:false,email:'new@test'}};
 let hostUploads=0;
-globalThis.fetch=async function(url,options){if(String(url).includes('accounts:lookup')){const token=JSON.parse(options.body).idToken;return Response.json(identities[token]?{users:[identities[token]]}:{error:{}},{status:identities[token]?200:400});}if(String(url).includes('api.imgbb.com')){hostUploads++;return Response.json({success:true,data:{url:'https://i.ibb.co/photo.jpg',thumb:{url:'https://i.ibb.co/thumb.jpg'},delete_url:'https://ibb.co/private-delete'}});}throw new Error('Unexpected network call '+url);};
+globalThis.fetch=async function(url,options){if(String(url).includes('accounts:lookup')){const token=JSON.parse(options.body).idToken;return Response.json(identities[token]?{users:[identities[token]]}:{error:{}},{status:identities[token]?200:400});}if(String(url).includes('api.imgbb.com')){hostUploads++;return Response.json({success:true,data:{url:'https://i.ibb.co/photo.jpg',thumb:{url:'https://i.ibb.co/thumb.jpg'},medium:{url:'https://i.ibb.co/medium.jpg'},delete_url:'https://ibb.co/private-delete'}});}throw new Error('Unexpected network call '+url);};
 const call=async(path,{token,body,method}={})=>{const response=await service.fetch(new Request('https://api.test'+path,{method:method||(body?'POST':'GET'),headers:{Origin:'https://api.test',...(token?{Authorization:'Bearer '+token}:{}),...(body&&!(body instanceof FormData)?{'Content-Type':'application/json'}:{})},body:body instanceof FormData?body:body?JSON.stringify(body):undefined}),env);return {status:response.status,data:await response.json()};};
 test('production denies anonymous mutations, unverified accounts and unauthorized origins',async()=>{
     assert.equal((await call('/admin/settings',{body:{}})).status,401);
@@ -83,4 +83,56 @@ test('homepage banner preserves admin order and excludes hidden, archived and mi
     assert.equal(home.banner[0].deleteUrl,undefined);
     assert.equal(home.settings.bannerMotion,false);
     assert.deepEqual((await call('/public')).data.banner,[]);
+});
+
+test('Love in pictures gallery preserves admin order and excludes hidden, archived and missing photos',async()=>{
+    const ids=['1','2','3','4','5'].map(x=>x.repeat(64));
+    for(let i=0;i<4;i++) records.set('photos/'+ids[i],{id:ids[i],status:i===2?'hidden':'published',date:i===3?'2026-10-01':'2026-11-01',src:'https://i.ibb.co/love.jpg',owner:'private',deleteUrl:'private'});
+    records.set('albums/2026-10-01',{date:'2026-10-01',archived:true});
+    const body={startDate:'2027-02-08',events:[],lovePhotoIds:[ids[1],ids[0],ids[2],ids[3],ids[4]],loveHeading:'Our Special Memories'};
+    assert.equal((await call('/admin/settings',{token:'bride',body})).status,403);
+    assert.equal((await call('/admin/settings',{token:'root',body})).status,200);
+    const home=(await call('/public?home=1')).data;
+    assert.deepEqual(home.featured.map(p=>p.id),[ids[1],ids[0]]);
+    assert.equal(home.featured[0].owner,undefined);
+    assert.equal(home.featured[0].deleteUrl,undefined);
+    assert.equal(home.settings.loveHeading,'Our Special Memories');
+});
+
+test('website image uploads require admin, work before setup, reuse images and stay out of the diary',async()=>{
+    const settings=records.get('settings/site');records.delete('settings/site');
+    const form=()=>{const data=new FormData();data.set('image',new Blob([new Uint8Array([255,216,255,192,0,11,8,3,32,4,176,1,1,17,91,255,217])],{type:'image/jpeg'}),'portrait.jpg');data.set('caption','The groom');return data;};
+    try {
+        assert.equal((await call('/admin/site-image',{body:form()})).status,401);
+        assert.equal((await call('/admin/site-image',{token:'bride',body:form()})).status,403);
+        const count=hostUploads, first=await call('/admin/site-image',{token:'root',body:form()});
+        assert.equal(first.status,200);assert.equal(hostUploads,count+1);
+        assert.equal(first.data.photo.width,1200);assert.equal(first.data.photo.height,800);
+        assert.equal(first.data.photo.src,'https://i.ibb.co/photo.jpg');assert.equal(first.data.photo.thumbnail,'https://i.ibb.co/medium.jpg');
+        assert.equal(first.data.photo.deleteUrl,undefined);assert.equal(first.data.photo.owner,undefined);
+        assert.ok(records.has('site-images/'+first.data.photo.id));assert.equal(records.has('photos/'+first.data.photo.id),false);
+        const repeat=await call('/admin/site-image',{token:'root',body:form()});
+        assert.equal(repeat.status,200);assert.equal(repeat.data.photo.id,first.data.photo.id);assert.equal(hostUploads,count+1);
+        const invalid=new FormData();invalid.set('image',new Blob(['not a JPEG']),'invalid.jpg');
+        assert.equal((await call('/admin/site-image',{token:'root',body:invalid})).status,400);
+    } finally {records.set('settings/site',settings);}
+});
+
+test('homepage avoids the general photo listing and the diary pages through 101 photos',async()=>{
+    const snapshot=new Map(records), originalList=Firestore.prototype.list, originalQuery=Firestore.prototype.query, lists=[];
+    records.clear();
+    const all=Array.from({length:101},(_,i)=>({id:i.toString(16).padStart(64,'0'),status:'published',featured:i<12,date:'2026-11-01',src:'https://i.ibb.co/'+i+'.jpg'}));
+    for(const photo of all)records.set('photos/'+photo.id,photo);
+    records.set('settings/site',{bannerPhotoIds:all.slice(0,3).map(p=>p.id)});
+    Firestore.prototype.list=async function(collection,cursor='',size=50){lists.push(collection);const entries=[...records].filter(([key])=>key.startsWith(collection+'/')).map(([,value])=>value),start=Number(cursor||0);return {items:entries.slice(start,start+size),cursor:start+size<entries.length?String(start+size):''};};
+    Firestore.prototype.query=async function(collection,key,value,limit){return [...records].filter(([path,item])=>path.startsWith(collection+'/')&&item[key]===value).map(([,item])=>item).slice(0,limit);};
+    try {
+        const home=(await call('/public?home=1')).data;
+        assert.equal(lists.includes('photos'),false);assert.deepEqual(home.photos,[]);assert.equal(home.cursor,'');
+        assert.equal(home.featured.length,5);assert.equal(home.banner.length,3);
+        lists.length=0;await call('/public?view=settings');assert.deepEqual(lists,[]);
+        let cursor='',seen=[];
+        do {const page=(await call('/public'+(cursor?'?cursor='+cursor:''))).data;assert.ok(page.photos.length<=24);seen.push(...page.photos.map(p=>p.id));cursor=page.cursor;}while(cursor);
+        assert.equal(seen.length,101);assert.equal(new Set(seen).size,101);
+    } finally {Firestore.prototype.list=originalList;Firestore.prototype.query=originalQuery;records.clear();for(const [key,value] of snapshot)records.set(key,value);}
 });

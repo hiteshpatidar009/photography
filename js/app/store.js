@@ -1,7 +1,7 @@
 import {runtime, demoMode} from './config.js';
-import {assertUpload, validateSettings, publicPhoto, requireValue} from './domain.js';
+import {assertUpload, validateSettings, validateDemoSettings, publicPhoto, requireValue} from './domain.js';
 
-export const defaults = () => ({...structuredClone(window.WEDDING), coupleNames: 'Tarun & Shelu', groomName: 'Tarun Gami', brideName: 'Shelu Patidar', groomBio: 'From Ujjain, Madhya Pradesh. A software developer at Appalto Electronics, with an education affiliation at the Institute of Engineering & Technology, DAVV, Indore.', brideBio: 'Meet Shelu, as we look forward to celebrating this new chapter with our families and friends.', headline: 'Two Hearts, One Beautiful Journey', welcome: 'Together with our families, we invite you to celebrate the beginning of our forever.', startDate: '2027-02-08', uploadsEnabled: true, bannerPhotoIds: [], bannerMotion: true, bannerOverlay: 45, bannerKicker: 'Together with our families', bannerLinkText: 'Explore the celebrations', heroPhoto: '', adminBackground: '', musicUrl: ''});
+export const defaults = () => ({...structuredClone(window.WEDDING), coupleNames: 'Tarun & Shelu', groomName: 'Tarun Gami', brideName: 'Shelu Patidar', groomBio: 'From Ujjain, Madhya Pradesh. A software developer at Appalto Electronics, with an education affiliation at the Institute of Engineering & Technology, DAVV, Indore.', brideBio: 'Meet Shelu, as we look forward to celebrating this new chapter with our families and friends.', headline: 'Two Hearts, One Beautiful Journey', welcome: 'Together with our families, we invite you to celebrate the beginning of our forever.', startDate: '2027-02-08', uploadsEnabled: true, bannerPhotoIds: [], bannerMotion: true, bannerOverlay: 45, bannerKicker: 'Together with our families', bannerLinkText: 'Explore the celebrations', lovePhotoIds: [], loveEyebrow: 'OUR FAVOURITE LITTLE MOMENTS', loveHeading: 'Love, in pictures', loveNote: '', heroPhoto: '', adminBackground: '', musicUrl: ''});
 let firebaseAuth, firebaseSDK;
 let demoUser = null;
 export function currentUser() { return demoMode ? demoUser : firebaseAuth?.currentUser; }
@@ -22,13 +22,39 @@ export async function initializeAuth(onChange) {
             .catch(() => { /* Analytics availability must not block sign-in. */ });
     }
     auth.onAuthStateChanged(firebaseAuth, onChange);
+    auth.getRedirectResult(firebaseAuth).catch(err => {
+        if (err?.code) console.warn('Redirect sign-in:', err.code);
+    });
 }
 export async function demoLogin(role) {
     requireValue(demoMode && ['admin','groom','bride','guest'].includes(role), 'Demo accounts are local only.');
     sessionStorage.setItem('wedding-demo-role', role); location.reload();
 }
 export async function login(email, password) { return firebaseSDK.signInWithEmailAndPassword(firebaseAuth, email, password); }
-export async function googleLogin() { return firebaseSDK.signInWithPopup(firebaseAuth, new firebaseSDK.GoogleAuthProvider()); }
+export async function googleLogin() {
+    requireValue(firebaseSDK && firebaseAuth, 'Google sign-in is still loading. Wait a moment and try again.');
+    const provider = new firebaseSDK.GoogleAuthProvider();
+    provider.setCustomParameters({prompt: 'select_account'});
+    try { return await firebaseSDK.signInWithPopup(firebaseAuth, provider); }
+    catch (error) {
+        if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(error?.code)) {
+            return firebaseSDK.signInWithRedirect(firebaseAuth, provider);
+        }
+        if (error?.code === 'auth/unauthorized-domain') {
+            const hint = location.hostname === '127.0.0.1'
+                ? `Open http://localhost:${location.port || 8765}/admin.html for Google Sign-In, or add 127.0.0.1 in Firebase Console → Authentication → Settings → Authorized domains.`
+                : `Add "${location.hostname}" in Firebase Console → Authentication → Settings → Authorized domains.`;
+            throw new Error(hint);
+        }
+        if (error?.code === 'auth/operation-not-allowed') {
+            throw new Error('Enable Google sign-in in Firebase Console → Authentication → Sign-in method.');
+        }
+        if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') {
+            throw new Error('Google sign-in was closed before completing. Tap Continue with Google again.');
+        }
+        throw error;
+    }
+}
 export async function register(email, password) {
     const result = await firebaseSDK.createUserWithEmailAndPassword(firebaseAuth, email, password);
     await firebaseSDK.sendEmailVerification(result.user);
@@ -66,7 +92,7 @@ async function demoState(update) {
 }
 async function demoRequest(path, input) {
     let uploaded;
-    if (path === '/upload') {
+    if (path === '/upload' || path === '/admin/site-image') {
         const file = input.get('image');
         const buffer = new Uint8Array(await file.arrayBuffer());
         const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buffer)), b => b.toString(16).padStart(2,'0')).join('');
@@ -75,11 +101,20 @@ async function demoRequest(path, input) {
     }
     return demoState(state => {
         const url = new URL(path, location.origin); path = url.pathname;
-        const page = items => { const start = Number(url.searchParams.get('cursor') || 0); return {items: items.slice(start,start+50), cursor: start+50 < items.length ? String(start+50) : ''}; };
+        state['site-images'] ||= [];
+        const page = (items, size = 50) => { const start = Number(url.searchParams.get('cursor') || 0); return {items: items.slice(start,start+size), cursor: start+size < items.length ? String(start+size) : ''}; };
         if (path === '/public') {
-            const photos = page(state.photos);
+            if (url.searchParams.get('view') === 'settings') return {settings: state.settings};
+            const home = url.searchParams.get('home') === '1';
+            const photos = home ? {items: [], cursor: ''} : page(state.photos, 24);
             const visible = p => p.status === 'published' && !state.albums.some(a => a.date === p.date && a.archived);
-            return {settings: state.settings, banner: (state.settings.bannerPhotoIds || []).map(id => state.photos.find(p => p.id === id)).filter(p => p && visible(p)).map(publicPhoto), photos: photos.items.filter(visible).map(publicPhoto), featured: state.photos.filter(p => p.featured && visible(p)).slice(0,12).map(publicPhoto), albums: state.albums.filter(a => !a.archived), cursor: photos.cursor};
+            const loveIds = (state.settings.lovePhotoIds || []).filter(id => /^[a-f0-9]{64}$/.test(id));
+            const queryFeatured = home ? state.photos.filter(p => p.featured && visible(p)).slice(0, 5).map(publicPhoto) : [];
+            const bannerFallback = home ? (state.settings.bannerPhotoIds || []).map(id => state.photos.find(p => p.id === id)).filter(p => p && visible(p)).slice(0, 5).map(publicPhoto) : [];
+            const featured = loveIds.length
+                ? loveIds.map(id => state.photos.find(p => p.id === id)).filter(p => p && visible(p)).slice(0, 5).map(publicPhoto)
+                : (queryFeatured.length ? queryFeatured : bannerFallback);
+            return {settings: state.settings, banner: home ? (state.settings.bannerPhotoIds || []).map(id => state.photos.find(p => p.id === id)).filter(p => p && visible(p)).map(publicPhoto) : [], photos: photos.items.filter(visible).map(publicPhoto), featured, albums: state.albums.filter(a => !a.archived), cursor: photos.cursor};
         }
         const user = state.users.find(u => u.uid === demoUser?.uid);
         requireValue(user && !user.disabled, 'Please sign in with an active account.', 403);
@@ -95,8 +130,14 @@ async function demoRequest(path, input) {
             return {photo};
         }
         requireValue(user.role === 'admin', 'Admin access required.', 403);
-        if (path === '/admin/list') { const key = url.searchParams.get('collection'); requireValue(['photos','albums','users','audit'].includes(key), 'Invalid collection.'); return page(state[key]); }
-        if (path === '/admin/settings') { state.settings = validateSettings(input); audit('settings.update','site'); return {settings: state.settings}; }
+        if (path === '/admin/site-image') {
+            const existing = state['site-images'].find(photo => photo.id === uploaded.id);
+            if (existing) return {photo: existing};
+            const photo = {...uploaded, createdAt: new Date().toISOString()};
+            state['site-images'].unshift(photo); audit('website-image.upload', photo.id); return {photo};
+        }
+        if (path === '/admin/list') { const key = url.searchParams.get('collection'); requireValue(['photos','albums','users','audit','site-images'].includes(key), 'Invalid collection.'); return page(state[key]); }
+        if (path === '/admin/settings') { state.settings = validateDemoSettings(input, [...state.photos, ...state['site-images']]); audit('settings.update','site'); return {settings: state.settings}; }
         if (path === '/admin/photo') { const photo = state.photos.find(p => p.id === input.id); requireValue(photo, 'Photo not found.'); photo.status = input.status; photo.featured = input.featured; audit('photo.update',photo.id); return {ok:true}; }
         if (path === '/admin/album') { state.albums = state.albums.filter(a => a.date !== input.date); state.albums.push(input); audit('album.update',input.date); return {album: input}; }
         if (path === '/admin/role') { requireValue(input.uid !== user.uid && input.uid !== 'demo-admin','The primary admin cannot be changed here.'); const target = state.users.find(u => u.uid === input.uid); requireValue(target, 'User not found.'); target.role = input.role; target.disabled = input.disabled; audit('user.update',input.uid); return {ok:true}; }
@@ -113,7 +154,10 @@ export async function api(path, body) {
     }
     if (body && !(body instanceof FormData)) headers['Content-Type'] = 'application/json';
     const response = await fetch(runtime.apiBase.replace(/\/$/, '') + path, {method: body ? 'POST' : 'GET', headers, body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(45000)});
-    const data = await response.json();
+    const textBody = await response.text();
+    let data = {};
+    try { data = textBody ? JSON.parse(textBody) : {}; }
+    catch (_) { throw new Error('API endpoint unavailable here. Run "npm run dev" or open your hosted Vercel URL.'); }
     if (!response.ok) throw Object.assign(new Error(data.error || 'Request failed.'), {status: response.status});
     return data;
 }

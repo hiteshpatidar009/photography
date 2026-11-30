@@ -3,6 +3,34 @@
 This is the existing Basex photography template, converted locally. No framework,
 packages, font families, animation libraries, or hosting configuration were replaced.
 
+## Photos, maps and shared memories in Family Studio
+
+Open **Website & events**. Each photo control names the public section where its
+image appears and includes a preview, **Upload & use photo**, an uploaded-photo
+picker and an optional direct HTTPS URL. Use **Show full photo** to keep faces and
+edges visible, or choose **Fill frame** and the crop focus. Finish with **Save
+website changes**. Uploads are optimized before the authenticated server sends
+them to ImgBB; website images are stored separately from guest memories and can
+be reused without another upload. The ImgBB key stays on the server.
+
+**Tarun & Shelu — together** displays the combined couple photo above the groom
+and bride introductions. The two portrait controls fill their respective cards.
+The venue and each celebration have their own photo controls. Existing moving
+banner selections keep working through **Homepage banner**.
+
+For the embedded venue map, paste the URL or iframe from Google Maps **Share →
+Embed a map → Copy HTML** into the venue-map field. Only the Google Maps embed
+source is saved; a preview appears in admin and the map appears below the venue
+on the invitation. Keep the normal Maps link for directions. See
+[Google's map-sharing help](https://support.google.com/maps/answer/7101463).
+
+**Through your eyes** links to `diary.html`, where guests can browse daily albums,
+open individual photos and load more memories in batches of 24. The homepage
+does not fetch the general photo feed and displays at most six featured gallery
+photos in addition to the existing banner. Website image records are included
+in the admin's record export. The local demo keeps images in browser storage;
+live mode uses ImgBB.
+
 ## Content mapping
 
 | Original section | Wedding content |
