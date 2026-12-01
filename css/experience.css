@@ -412,13 +412,28 @@
 
 .preloader-bg {
     background: radial-gradient(circle at 50% 42%, #fffdf8 0%, #f5ede0 65%, #e8dcc8 100%) !important;
-    transition: opacity .65s ease;
-    z-index: 9998;
+    transition: opacity .8s ease;
+    z-index: 999998;
 }
 
 #preloader {
-    transition: opacity .6s ease, transform .6s ease;
-    z-index: 9999;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+    background: transparent !important;
+    transition: opacity .75s ease, transform .75s ease;
+    z-index: 999999;
+}
+
+.loader-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
 }
 
 #preloader.is-leaving,
@@ -427,12 +442,129 @@
     pointer-events: none;
 }
 
-.wedding-loader {
-    position: fixed;
-    top: 50%;
+/* 3D Gatefold Royal Invitation Card inside Preloader */
+.inv-card {
+    position: relative;
+    z-index: 2;
+    width: min(372px, 90vw);
+    perspective: 1600px;
+    transform-style: preserve-3d;
+    transition: transform .85s cubic-bezier(.22, 1, .36, 1), opacity .75s ease;
+}
+
+.inv-card.is-entering {
+    transform: scale(1.08);
+    opacity: 0;
+}
+
+.inv-card-inside {
+    position: relative;
+    width: 100%;
+    padding: 16px 18px 18px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #fffdf9 0%, #f8efe0 58%, #f1e3cc 100%);
+    border: 1.5px solid #d7bc91;
+    box-shadow:
+        0 28px 72px rgba(90, 68, 43, .22),
+        inset 0 0 0 6px rgba(255, 253, 248, .82),
+        inset 0 0 0 7px rgba(201, 168, 117, .35);
+    overflow: hidden;
+}
+
+.inv-border-top,
+.inv-border-bottom {
+    line-height: 0;
+    margin: 0 auto;
+    width: 92%;
+    opacity: .9;
+}
+
+.inv-border-top svg,
+.inv-border-bottom svg {
+    display: block;
+    width: 100%;
+    height: 18px;
+}
+
+.inv-card-doors {
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    pointer-events: none;
+    z-index: 4;
+    perspective: 1400px;
+}
+
+.inv-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.4%;
+    background: linear-gradient(155deg, #fbf3e5 0%, #eddcc2 100%);
+    border: 1.5px solid #cfa973;
+    box-shadow: inset 0 0 26px rgba(159, 125, 87, .14), 0 10px 26px rgba(70, 50, 25, .15);
+    backface-visibility: hidden;
+    transition: transform 1.05s cubic-bezier(.22, 1, .36, 1), opacity .85s ease;
+}
+
+.inv-door-left {
+    left: 0;
+    border-radius: 22px 0 0 22px;
+    border-right: 1px solid rgba(186, 149, 93, .55);
+    transform-origin: left center;
+}
+
+.inv-door-right {
+    right: 0;
+    border-radius: 0 22px 22px 0;
+    border-left: 1px solid rgba(186, 149, 93, .55);
+    transform-origin: right center;
+}
+
+.inv-door-frame {
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(186, 149, 93, .45);
+    border-radius: 14px;
+    pointer-events: none;
+}
+
+.inv-wax-seal {
+    position: absolute;
     left: 50%;
-    transform: translate(-50%, -50%);
-    width: min(330px, 88vw);
+    top: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 8px 18px rgba(112, 88, 62, .25));
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1), opacity .45s ease;
+}
+
+.inv-wax {
+    width: 84px;
+    height: 84px;
+    display: block;
+}
+
+.inv-card.is-unfolding .inv-wax-seal {
+    transform: translate(-50%, -50%) scale(1.26) rotate(10deg);
+    opacity: 0;
+}
+
+.inv-card.is-unfolding .inv-door-left {
+    transform: rotateY(-136deg);
+    opacity: 0;
+    transition-delay: .12s;
+}
+
+.inv-card.is-unfolding .inv-door-right {
+    transform: rotateY(136deg);
+    opacity: 0;
+    transition-delay: .12s;
+}
+
+.wedding-loader {
+    position: relative;
+    width: 100%;
+    padding: 8px 4px;
     text-align: center;
     color: #80664a;
 }
@@ -885,6 +1017,1000 @@
     }
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   CINEMA — Shimmer sweep on couple names / headings
+════════════════════════════════════════════════════════════════════*/
+@keyframes shimmer-sweep {
+    0%   { background-position: -250% 0; }
+    100% { background-position: 250% 0; }
+}
+
+@keyframes golden-pulse {
+    0%, 100% { text-shadow: 0 0 0 rgba(232,190,116,0); }
+    50%       { text-shadow: 0 0 32px rgba(232,190,116,.45), 0 0 70px rgba(232,190,116,.18); }
+}
+
+@keyframes char-reveal {
+    from { opacity: 0; letter-spacing: .5em; }
+    to   { opacity: 1; letter-spacing: inherit; }
+}
+
+@keyframes loader-couple-in {
+    from { letter-spacing: .5em; opacity: 0; }
+    to   { letter-spacing: .2em; opacity: 1; }
+}
+
+@keyframes emblem-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(159,125,87,.35); }
+    50%       { box-shadow: 0 0 0 14px rgba(159,125,87,0); }
+}
+
+@keyframes btn-glow {
+    0%, 100% { box-shadow: 0 10px 26px rgba(128,102,74,.28); }
+    50%       { box-shadow: 0 10px 36px rgba(128,102,74,.52), 0 0 0 4px rgba(201,168,117,.22); }
+}
+
+@keyframes bar-shimmer-move {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(400%); }
+}
+
+/* shimmer text sweep */
+.cinema-shimmer {
+    padding-block: 4px;
+    background: linear-gradient(
+        90deg,
+        currentColor 0%,
+        currentColor 35%,
+        #e8be74 48%,
+        #fff9e8 54%,
+        #e8be74 60%,
+        currentColor 73%,
+        currentColor 100%
+    );
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer-sweep 3.5s ease-in-out 1 both, golden-pulse 4s ease-in-out 1.5s infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SHUBH PATRIKA — Interactive Scroll Unroll + Confetti + Countdown
+════════════════════════════════════════════════════════════════════*/
+.patrika-section {
+    position: relative;
+    overflow: hidden;
+    padding: 58px max(5vw, 24px) 72px;
+    background: radial-gradient(circle at 50% 28%, #fffaf0 0%, #f5ecdc 62%, #ece0cb 100%);
+    text-align: center;
+}
+
+.scroll-ambient-petals {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.ambient-pink-petal {
+    position: absolute;
+    top: -36px;
+    width: var(--ap-size, 14px);
+    height: calc(var(--ap-size, 14px) * 1.32);
+    border-radius: 85% 0 85% 32%;
+    background: radial-gradient(circle at 35% 35%, #ffdbe3 0%, #f3a6b8 65%, #df8096 100%);
+    opacity: 0;
+    filter: blur(var(--ap-blur, 1px));
+    will-change: transform, opacity;
+    animation: ambient-petal-fall var(--ap-dur, 11s) linear var(--ap-delay, 0s) infinite;
+}
+
+@keyframes ambient-petal-fall {
+    0% {
+        transform: translate3d(0, -10px, 0) scale(var(--ap-scale, 1)) rotate3d(1, 1, 0, 0deg);
+        opacity: 0;
+    }
+    12% {
+        opacity: var(--ap-op, .65);
+    }
+    50% {
+        transform: translate3d(var(--ap-sway, 30px), 52%, 0) scale(var(--ap-scale, 1)) rotate3d(1, .6, 1, 180deg);
+    }
+    88% {
+        opacity: var(--ap-op, .55);
+    }
+    100% {
+        transform: translate3d(calc(var(--ap-sway, 30px) * -0.5), 115%, 0) scale(var(--ap-scale, 1)) rotate3d(.8, 1, .4, 360deg);
+        opacity: 0;
+    }
+}
+
+.patrika-confetti-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 6;
+}
+
+.patrika-wrap {
+    position: relative;
+    z-index: 3;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.patrika-kicker {
+    display: inline-block;
+    margin-bottom: 18px;
+}
+
+.wedding-scroll {
+    position: relative;
+    width: min(620px, 100%);
+    margin: 0 auto;
+    padding-bottom: 68px;
+}
+
+/* Golden wooden roller bars */
+.scroll-roller {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    height: 28px;
+    width: 100%;
+    user-select: none;
+}
+
+.roller-bar {
+    flex: 1;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(
+        180deg,
+        #7f5925 0%,
+        #b8883e 18%,
+        #fae2a1 40%,
+        #d6a656 66%,
+        #8e642a 88%,
+        #66451a 100%
+    );
+    box-shadow:
+        0 8px 20px rgba(66, 44, 18, .28),
+        inset 0 2px 3px rgba(255, 250, 230, .55),
+        inset 0 -3px 5px rgba(58, 36, 10, .4);
+}
+
+.roller-cap {
+    position: relative;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(
+        180deg,
+        #5c3d16 0%,
+        #a37330 22%,
+        #f7da95 45%,
+        #c39143 72%,
+        #4e3210 100%
+    );
+    border: 1px solid #8a6226;
+    box-shadow: 0 6px 14px rgba(56, 36, 12, .32);
+}
+
+.roller-cap.left {
+    margin-right: -4px;
+    border-radius: 12px 6px 6px 12px;
+}
+
+.roller-cap.right {
+    margin-left: -4px;
+    border-radius: 6px 12px 12px 6px;
+}
+
+.roller-cap::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 16px;
+    transform: translateY(-50%);
+    border-radius: 99px;
+    background: linear-gradient(180deg, #b88a42, #ffeab3, #7c5620);
+}
+
+.roller-cap.left::after {
+    left: -5px;
+}
+
+.roller-cap.right::after {
+    right: -5px;
+}
+
+.scroll-roller-bottom,
+.scroll-roller-bottom .roller-bar,
+.scroll-roller-bottom .roller-cap,
+.scroll-pull-pill {
+    touch-action: none;
+}
+
+.scroll-roller-bottom {
+    cursor: grab;
+}
+
+.scroll-roller-bottom.is-dragging {
+    cursor: grabbing;
+}
+
+/* Integrated pull cue centered right over bottom handle */
+.scroll-pull-pill {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 7px 18px;
+    border: 1px solid #f7df9d;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #6e3139 0%, #8b4049 100%);
+    color: #fff6e6;
+    font: 600 11.5px/1.2 'Raleway', sans-serif;
+    letter-spacing: .04em;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(60, 22, 26, .35);
+    cursor: grab;
+    animation: pull-nudge 2.1s ease-in-out infinite;
+    transition: opacity .35s ease, transform .35s ease, background .25s ease;
+}
+
+.scroll-roller-bottom.is-dragging .scroll-pull-pill {
+    cursor: grabbing;
+    animation: none;
+}
+
+.wedding-scroll[data-unlocked="true"] .scroll-pull-pill {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(.9);
+}
+
+@keyframes pull-nudge {
+    0%, 100% {
+        transform: translate(-50%, -50%);
+    }
+    50% {
+        transform: translate(-50%, calc(-50% + 4px));
+    }
+}
+
+.pull-arrow {
+    font-size: 13px;
+    color: #f8de9a;
+}
+
+/* Dangling Silk Tassel (Latkan) below bottom roller */
+.scroll-latkan {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    margin-left: -20px;
+    width: 40px;
+    transform-origin: 20px 2px;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 6px 10px rgba(72, 42, 24, .22));
+    transition: transform .12s ease-out;
+}
+
+/* Unroll Viewport Mask — JS sets pixel height cleanly during drag/spring */
+.scroll-paper-viewport {
+    position: relative;
+    width: calc(100% - 34px);
+    height: 0;
+    margin: -5px auto;
+    overflow: hidden;
+    background: #fcf4e3;
+    box-shadow:
+        0 18px 40px rgba(84, 58, 28, .18),
+        inset 12px 0 18px -12px rgba(138, 102, 54, .25),
+        inset -12px 0 18px -12px rgba(138, 102, 54, .25);
+    will-change: height;
+}
+
+.scroll-paper-viewport::before,
+.scroll-paper-viewport::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 18px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.scroll-paper-viewport::before {
+    top: 0;
+    background: linear-gradient(180deg, rgba(102, 68, 26, .22) 0%, rgba(102, 68, 26, 0) 100%);
+}
+
+.scroll-paper-viewport::after {
+    bottom: 0;
+    background: linear-gradient(0deg, rgba(102, 68, 26, .22) 0%, rgba(102, 68, 26, 0) 100%);
+}
+
+.scroll-parchment {
+    position: relative;
+    padding: 28px 24px 32px;
+    background:
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, .65) 0%, transparent 70%),
+        linear-gradient(180deg, #fffdf7 0%, #fbf1dd 55%, #f5e5c8 100%);
+    color: #463728;
+}
+
+.patrika-corner {
+    position: absolute;
+    width: 38px;
+    height: 38px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.patrika-corner.tl { top: 10px; left: 10px; }
+.patrika-corner.tr { top: 10px; right: 10px; transform: scaleX(-1); }
+.patrika-corner.bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+.patrika-corner.br { bottom: 10px; right: 10px; transform: scale(-1); }
+
+.patrika-inner-frame {
+    position: relative;
+    padding: 22px 18px 24px;
+    border: 1.5px solid rgba(196, 154, 82, .65);
+    box-shadow: inset 0 0 0 5px #fcf5e6, inset 0 0 0 6px rgba(154, 70, 78, .28);
+    border-radius: 6px;
+}
+
+.patrika-lotus {
+    display: block;
+    margin: 0 auto 10px;
+}
+
+.patrika-eyebrow {
+    margin: 0 0 6px !important;
+    font: 600 10px/1.6 'Raleway', sans-serif !important;
+    letter-spacing: .2em;
+    color: #8b3a44 !important;
+}
+
+.patrika-couple {
+    margin: 0 0 10px !important;
+    font: 400 clamp(32px, 5vw, 46px)/1.12 'Oswald', sans-serif !important;
+    color: #4b3928;
+    letter-spacing: -.01em;
+}
+
+.patrika-date {
+    margin: 0 0 4px !important;
+    font: 600 clamp(17px, 2.8vw, 22px)/1.35 'Oswald', sans-serif !important;
+    color: #8c3d46 !important;
+    letter-spacing: .04em;
+}
+
+.patrika-day {
+    margin: 0 0 6px !important;
+    font: 600 12px/1.6 'Raleway', sans-serif !important;
+    color: #70583e !important;
+    letter-spacing: .05em;
+}
+
+.patrika-venue {
+    margin: 0 auto 18px !important;
+    max-width: 460px;
+    font: 500 12.5px/1.65 'Raleway', sans-serif !important;
+    color: #5c4e41 !important;
+}
+
+.date-reveal-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto;
+    max-width: 520px;
+}
+
+.dr-event {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 112px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(196, 154, 82, .48);
+    background: rgba(255, 253, 248, .85);
+    text-decoration: none;
+    color: #463728;
+    transition: transform .2s ease, background .2s ease, border-color .2s ease;
+}
+
+.dr-event:hover {
+    transform: translateY(-2px);
+    background: #fffdf8;
+    border-color: #a67832;
+}
+
+.dr-name {
+    font: 600 11.5px/1.25 'Raleway', sans-serif;
+    color: #4f3d2d;
+}
+
+.dr-date {
+    font: 500 15px/1.15 'Oswald', sans-serif;
+    color: #8b3a44;
+    letter-spacing: .04em;
+}
+
+/* Staggered Reveal Below Scroll — Countdown + Add to Calendar */
+.scroll-extras {
+    margin-top: 22px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .75s cubic-bezier(.22, 1, .36, 1), transform .75s cubic-bezier(.22, 1, .36, 1);
+}
+
+.scroll-extras[hidden] {
+    display: none !important;
+}
+
+.scroll-extras.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.countdown-heading {
+    margin: 0 0 14px !important;
+    font: 600 11px/1.5 'Raleway', sans-serif !important;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #7d6449 !important;
+}
+
+.countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 440px;
+    margin: 0 auto 20px;
+}
+
+.countdown-box {
+    padding: 14px 8px 12px;
+    border-radius: 14px;
+    background: linear-gradient(165deg, #fffdf8 0%, #f7ebd7 100%);
+    border: 1px solid #dcc49c;
+    box-shadow: 0 10px 26px rgba(96, 68, 36, .1);
+}
+
+.countdown-box strong {
+    display: block;
+    font: 500 clamp(26px, 4.5vw, 34px)/1 'Oswald', sans-serif;
+    color: #543e29;
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.countdown-box span {
+    display: block;
+    margin-top: 5px;
+    font: 700 9.5px/1.2 'Raleway', sans-serif;
+    letter-spacing: .16em;
+    color: #8b3a44;
+}
+
+.cal-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.cal-btn-primary {
+    border-radius: 999px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #7d3640 0%, #9b4b55 100%);
+    border-color: #7d3640;
+    box-shadow: 0 10px 24px rgba(125, 54, 64, .22);
+}
+
+.cal-btn-gcal {
+    border-radius: 999px;
+    padding: 12px 20px;
+}
+
+@media(max-width: 767px) {
+    .patrika-section {
+        padding: 36px 14px 52px;
+    }
+
+    .scroll-roller {
+        height: 24px;
+    }
+
+    .roller-cap {
+        width: 18px;
+        height: 30px;
+    }
+
+    .scroll-pull-pill {
+        font-size: 10.5px;
+        padding: 6px 14px;
+        min-height: 34px;
+    }
+
+    .scroll-paper-viewport {
+        width: calc(100% - 26px);
+    }
+
+    .scroll-parchment {
+        padding: 20px 14px 24px;
+    }
+
+    .patrika-inner-frame {
+        padding: 18px 12px 20px;
+    }
+
+    .patrika-corner {
+        width: 28px;
+        height: 28px;
+    }
+
+    .date-reveal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .dr-event {
+        min-width: 0;
+        padding: 8px 6px;
+    }
+
+    .dr-event:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .countdown-grid {
+        gap: 8px;
+        max-width: 340px;
+    }
+
+    .countdown-box {
+        padding: 11px 4px 10px;
+        border-radius: 12px;
+    }
+}
+
+@media(max-width: 360px) {
+    .scroll-pull-pill {
+        font-size: 10px;
+        padding: 6px 11px;
+    }
+
+    .cal-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* loader couple name entrance */
+.loader-couple-reveal {
+    animation: loader-couple-in .9s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* loader progress bar shimmer overlay */
+.loader-bar-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+.loader-bar-shimmer::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+    animation: bar-shimmer-move 1.4s ease-in-out infinite;
+}
+
+/* loader emblem pulse ring */
+.loader-emblem-pulse {
+    animation: emblem-pulse 2.2s ease-in-out infinite;
+    border-radius: 50%;
+}
+
+/* loader enter button golden glow */
+.loader-btn-glow {
+    animation: btn-glow 2s ease-in-out infinite;
+}
+
+/* loader ring upgrade — dual-tone conic shimmer */
+.loader-ring {
+    background: conic-gradient(
+        from 0deg,
+        rgba(159,125,87,0) 0deg,
+        rgba(201,168,117,.22) 60deg,
+        rgba(159,125,87,0) 120deg
+    );
+    border-radius: 50%;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CINEMA — Wedding canvas (particle layer over hero)
+════════════════════════════════════════════════════════════════════*/
+#wedding-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CELEBRATIONS — Depth-of-Field Coverflow Carousel + Thematic Badges
+════════════════════════════════════════════════════════════════════*/
+#services.events-section {
+    background-color: var(--events-bg, #fffdf8);
+    transition: background-color .75s ease;
+    overflow-x: clip;
+}
+
+.events-carousel {
+    position: relative;
+    margin: 0 calc(max(5vw, 24px) * -1);
+    padding: 12px 0 8px;
+    overflow: hidden;
+}
+
+#wedding-events.is-carousel {
+    position: relative;
+    display: block !important;
+    width: 100%;
+    height: 468px;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#wedding-events.is-carousel.is-dragging {
+    cursor: grabbing;
+}
+
+#wedding-events.is-carousel .wedding-event {
+    position: absolute !important;
+    left: 50%;
+    top: 8px;
+    width: min(338px, 78vw);
+    margin-left: calc(min(338px, 78vw) / -2) !important;
+    min-height: 432px;
+    display: flex !important;
+    flex-direction: column;
+    grid-template-columns: none !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(214, 198, 174, .68) !important;
+    border-radius: 22px;
+    box-shadow: 0 12px 30px rgba(48, 36, 22, .10);
+    overflow: hidden;
+    transform-origin: center center;
+    will-change: transform, opacity, filter;
+    transition: box-shadow .35s ease, border-color .35s ease;
+}
+
+#wedding-events.is-carousel .wedding-event.is-active {
+    box-shadow: 0 24px 52px rgba(44, 30, 16, .18);
+    border-color: var(--ev-accent, rgba(196, 154, 82, .75)) !important;
+}
+
+#wedding-events.is-carousel .event-picture {
+    position: relative;
+    height: 178px !important;
+    min-height: 178px !important;
+    background: var(--ev-grad, linear-gradient(135deg, #f3dcaf, #d7b273));
+    overflow: hidden;
+}
+
+#wedding-events.is-carousel .event-picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 48%, rgba(28, 18, 10, .36) 100%);
+    pointer-events: none;
+}
+
+#wedding-events.is-carousel .event-picture img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+#wedding-events.is-carousel .event-picture time {
+    z-index: 2;
+    left: 14px;
+    bottom: 14px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: rgba(255, 253, 249, .95);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .14);
+}
+
+#wedding-events.is-carousel .event-picture time strong {
+    font-size: 26px;
+}
+
+/* Overlapping circular emblem badge straddling header & white card body */
+.event-theme-badge {
+    position: relative;
+    z-index: 4;
+    width: 54px;
+    height: 54px;
+    margin: -34px auto 6px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid var(--ev-accent, #c9a875);
+    box-shadow: 0 8px 20px rgba(40, 28, 14, .16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ev-accent, #80664a);
+}
+
+.event-theme-badge svg {
+    width: 26px;
+    height: 26px;
+    display: block;
+}
+
+.event-theme-badge.anim-bounce svg {
+    animation: ev-badge-bounce 2.2s ease-in-out infinite;
+}
+
+.event-theme-badge.anim-swing svg {
+    transform-origin: 50% 15%;
+    animation: ev-badge-swing 2.6s ease-in-out infinite;
+}
+
+.event-theme-badge.anim-spin svg {
+    animation: ev-badge-spin 10s linear infinite;
+}
+
+.event-theme-badge.anim-pulse svg {
+    animation: ev-badge-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes ev-badge-bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-4px) scale(1.07); }
+}
+
+@keyframes ev-badge-swing {
+    0%, 100% { transform: rotate(-10deg); }
+    50%      { transform: rotate(10deg); }
+}
+
+@keyframes ev-badge-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes ev-badge-pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.13); }
+}
+
+#wedding-events.is-carousel .event-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 4px 18px 20px;
+    background: #ffffff;
+}
+
+#wedding-events.is-carousel .event-hindi {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ev-accent, #8b7356);
+    font-weight: 600;
+}
+
+#wedding-events.is-carousel .event-body h3 {
+    margin: 2px 0 4px;
+    font-size: 25px;
+    line-height: 1.15;
+    color: #32281f;
+}
+
+#wedding-events.is-carousel .event-time {
+    margin: 4px 0 10px;
+    font-size: 12.5px;
+    color: #6b5f52;
+}
+
+/* Interactive Dress Code Swatch */
+.dress-tag-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 5px 12px;
+    margin-bottom: 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(128, 102, 74, .24);
+    background: #faf6ef;
+    color: #4a3d31;
+    font: 600 11px/1.2 'Raleway', sans-serif;
+    cursor: pointer;
+    transition: transform .15s ease, background .2s ease, border-color .2s ease;
+}
+
+.dress-tag-btn:hover {
+    background: #f3eadb;
+    border-color: rgba(128, 102, 74, .48);
+}
+
+.dress-tag-btn:active {
+    transform: scale(.96);
+}
+
+.dress-swatch-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, .18);
+    flex-shrink: 0;
+}
+
+.dress-copied-note {
+    font-size: 10px;
+    color: var(--ev-accent, #80664a);
+    font-weight: 700;
+}
+
+/* Clickable Venue Map Pin Pill */
+.event-venue-pin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 32px;
+    max-width: 100%;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(128, 102, 74, .08);
+    color: #5b4b3c;
+    font: 500 11.5px/1.3 'Raleway', sans-serif;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+    margin-top: auto;
+}
+
+a.event-venue-pin:hover {
+    background: rgba(128, 102, 74, .16);
+    color: #30261b;
+}
+
+.event-venue-pin svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    color: var(--ev-accent, #80664a);
+}
+
+.event-venue-pin span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Controls & Morphing Pagination Pills */
+.events-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.ev-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    min-height: 38px !important;
+    border-radius: 50%;
+    border: 1px solid rgba(128, 102, 74, .32);
+    background: rgba(255, 253, 248, .92);
+    color: #584634;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .06);
+    transition: transform .15s ease, background .2s ease;
+}
+
+.ev-nav:hover {
+    background: #fff;
+}
+
+.ev-nav:active {
+    transform: scale(.93);
+}
+
+.events-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 24px;
+}
+
+.ev-dot {
+    width: 8px;
+    height: 8px;
+    min-height: 8px !important;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(128, 102, 74, .28);
+    cursor: pointer;
+    transition: width .36s cubic-bezier(.22, 1, .36, 1), background .36s ease;
+}
+
+.ev-dot.is-active {
+    width: 24px;
+    background: var(--ev-accent, #80664a);
+}
+
+@media(max-width: 767px) {
+    .events-carousel {
+        margin: 0 -20px;
+    }
+
+    #wedding-events.is-carousel {
+        height: 454px;
+    }
+
+    #wedding-events.is-carousel .wedding-event {
+        width: min(306px, 78vw);
+        margin-left: calc(min(306px, 78vw) / -2) !important;
+        min-height: 420px;
+    }
+
+    #wedding-events.is-carousel .event-picture {
+        height: 168px !important;
+        min-height: 168px !important;
+    }
+
+    #wedding-events.is-carousel .event-body h3 {
+        font-size: 22px;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   reduced-motion block — MUST stay last
+════════════════════════════════════════════════════════════════════*/
 @media(prefers-reduced-motion:reduce) {
 
     .loader-ring,
@@ -906,5 +2032,45 @@
 
     .selected-gallery img {
         transition: none;
+    }
+
+    .cinema-shimmer {
+        background: none;
+        -webkit-text-fill-color: unset;
+        animation: none;
+    }
+
+    .loader-couple-reveal,
+    .loader-bar-shimmer::after,
+    .loader-emblem-pulse,
+    .loader-btn-glow,
+    .scroll-pull-pill,
+    .event-theme-badge svg {
+        animation: none;
+    }
+
+    .ambient-pink-petal,
+    .scroll-ambient-petals {
+        display: none;
+    }
+
+    .scroll-extras,
+    #services.events-section,
+    .ev-dot {
+        transition: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .inv-door,
+    .inv-wax-seal,
+    .inv-card {
+        transition: none;
+    }
+
+    #wedding-canvas,
+    #loader-canvas,
+    #date-burst-canvas {
+        display: none;
     }
 }

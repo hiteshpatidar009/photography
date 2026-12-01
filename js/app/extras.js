@@ -112,12 +112,32 @@ const PHRASES = {
     'I have permission to share publicly': 'सार्वजनिक साझा करने की अनुमति है',
     'Upload & Publish': 'अपलोड और प्रकाशित करें',
     'Open full Studio →': 'पूरा स्टूडियो खोलें →',
-    'View Memories →': 'यादें देखें →'
+    'View Memories →': 'यादें देखें →',
+    'SHUBH PATRIKA · SAVE THE DATE': 'शुभ पत्रिका · तिथि सहेजें',
+    'WITH THE BLESSINGS OF OUR FAMILIES': 'परिवारों के आशीर्वाद के साथ',
+    'With family · Venue details below': 'परिवार सहित · स्थान विवरण नीचे देखें',
+    'Pull down or tap to unroll patrika': 'पत्रिका खोलने के लिए नीचे खींचें या टैप करें',
+    'Counting down to the celebrations': 'उत्सव की उलटी गिनती',
+    'The wedding celebrations are here!': 'विवाह उत्सव आरंभ हो चुका है!',
+    'DAYS': 'दिन',
+    'HRS': 'घंटे',
+    'MIN': 'मिनट',
+    'SEC': 'सेकंड',
+    'Add to Calendar': 'कैलेंडर में जोड़ें',
+    'Google Calendar ↗': 'Google कैलेंडर ↗',
+    'Previous celebration': 'पिछला समारोह',
+    'Next celebration': 'अगला समारोह'
 };
 
-const MONTHS_HI = {
+const DATE_WORDS_HI = {
     Jan: 'जन', Feb: 'फ़र', Mar: 'मार्च', Apr: 'अप्रैल', May: 'मई', Jun: 'जून',
-    Jul: 'जुलाई', Aug: 'अग', Sep: 'सित', Oct: 'अक्टू', Nov: 'नवं', Dec: 'दिस'
+    Jul: 'जुलाई', Aug: 'अग', Sep: 'सित', Oct: 'अक्टू', Nov: 'नवं', Dec: 'दिस',
+    January: 'जनवरी', February: 'फ़रवरी', March: 'मार्च', April: 'अप्रैल',
+    June: 'जून', July: 'जुलाई', August: 'अगस्त', September: 'सितंबर',
+    October: 'अक्टूबर', November: 'नवंबर', December: 'दिसंबर',
+    Monday: 'सोमवार', Tuesday: 'मंगलवार', Wednesday: 'बुधवार', Thursday: 'गुरुवार',
+    Friday: 'शुक्रवार', Saturday: 'शनिवार', Sunday: 'रविवार',
+    'Auspicious Week': 'शुभ विवाह सप्ताह', 'Auspicious Celebration': 'शुभ समारोह'
 };
 
 const SELECTORS = [
@@ -190,7 +210,19 @@ const SELECTORS = [
     '.qu-gal-label',
     '.qu-consent-text',
     '#qu-submit',
-    '#qu-view-memories'
+    '#qu-view-memories',
+    '.patrika-kicker',
+    '.patrika-eyebrow',
+    '.patrika-couple',
+    '#scroll-main-date',
+    '#scroll-main-day',
+    '#scroll-main-venue',
+    '.pull-label',
+    '.dr-date',
+    '#countdown-heading',
+    '.countdown-box span',
+    '#add-to-calendar-btn',
+    '#gcal-link'
 ];
 
 let translationCache = {};
@@ -225,9 +257,11 @@ function translateDynamicPattern(text) {
         return '8 फ़रवरी को माता पूजन, 9 फ़रवरी को हल्दी, 10 फ़रवरी को मेहंदी, 11 फ़रवरी को गंगा पूजन और 13 फ़रवरी 2027 को महिला संगीत में तरुण गामी एवं शेलू पाटीदार के साथ पधारें।';
     }
 
-    // Short date spans like "Feb 2027" or "8 Feb 2027 – 13 Feb 2027"
-    if (/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.test(text)) {
-        return text.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, m => MONTHS_HI[m] || m);
+    // Short/long dates & weekdays like "Feb 8", "8 – 13 February 2027", "Monday to Saturday · Auspicious Week"
+    if (/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Auspicious Week|Auspicious Celebration)\b/.test(text)) {
+        return text
+            .replace(/Auspicious Week|Auspicious Celebration|January|February|March|April|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec/g, m => DATE_WORDS_HI[m] || m)
+            .replace(/\s+to\s+/g, ' से ');
     }
     return null;
 }
@@ -299,6 +333,14 @@ export function applyLanguage(lang) {
             title.textContent = title.dataset.enOriginal;
             hindi.hidden = false;
         }
+    });
+
+    document.querySelectorAll('.dr-event').forEach(chip => {
+        const nameEl = chip.querySelector('.dr-name');
+        if (!nameEl) return;
+        const enName = chip.dataset.enName || nameEl.dataset.enOriginal || nameEl.textContent.trim();
+        nameEl.dataset.enOriginal = enName;
+        nameEl.textContent = targetLang === 'hi' ? (chip.dataset.hiName || enName) : enName;
     });
 
     // Translate any remaining custom admin text silently with cache.
@@ -495,12 +537,17 @@ export function mountHomePetals() {
 function dismissPreloader() {
     const preloader = document.getElementById('preloader');
     const bg = document.querySelector('.preloader-bg');
-    preloader?.classList.add('is-leaving');
-    bg?.classList.add('is-leaving');
+    window.dispatchEvent(new CustomEvent('wedding:entering'));
+    setTimeout(() => {
+        preloader?.classList.add('is-leaving');
+        bg?.classList.add('is-leaving');
+        // signal cinema.js to start hero text entrance as card parts
+        window.dispatchEvent(new CustomEvent('wedding:entered'));
+    }, 160);
     setTimeout(() => {
         if (preloader) preloader.style.display = 'none';
         if (bg) bg.style.display = 'none';
-    }, 650);
+    }, 920);
 }
 
 async function tryAutoplayMusic() {
@@ -557,8 +604,9 @@ function gateLoaderUntilImagesReady() {
         }
     });
 
+    const minBeat = new Promise(resolve => setTimeout(resolve, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1250));
     const ceiling = new Promise(resolve => setTimeout(resolve, 5500));
-    Promise.race([waitAll, ceiling]).then(async () => {
+    Promise.race([Promise.all([waitAll, minBeat]), ceiling]).then(async () => {
         if (fill) fill.style.width = '100%';
         const autoStarted = await tryAutoplayMusic();
         if (autoStarted) {
@@ -785,4 +833,8 @@ export function initializeExtras(settings = {}) {
     try { saved = localStorage.getItem(STORAGE_LANG) || 'en'; } catch (_) {}
     if (saved === 'hi') applyLanguage('hi');
     else updateMusicButtonUI();
+
+    window.addEventListener('wedding:cinemaReady', () => {
+        if (document.documentElement.lang === 'hi') applyLanguage('hi');
+    }, {once: true});
 }

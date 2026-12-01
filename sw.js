@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ts-wedding-v1';
+const CACHE_NAME = 'ts-wedding-v4';
 const APP_SHELL = [
     '/',
     '/index.html',

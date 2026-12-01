@@ -46,19 +46,76 @@
         <div class="preloader-bg"></div>
 
         <div id="preloader">
-
-            <div id="preloader-status">
-
-                <div class="wedding-loader" role="status" aria-label="Loading wedding memories"><div class="loader-emblem"><span class="loader-ring"></span><span class="loader-ring-inner"></span><svg class="loader-flower" viewBox="0 0 84 36" width="68" height="28" aria-hidden="true"><path d="M42 4c4 7 2 14 0 18-2-4-4-11 0-18z" fill="#e8be74"/><path d="M27 10c7 2 12 8 13 12-5 0-11-5-13-12z" fill="#f3b7aa"/><path d="M57 10c-7 2-12 8-13 12 5 0 11-5 13-12z" fill="#f3b7aa"/><path d="M18 19c6 0 12 4 14 7-5 2-11 0-14-7z" fill="#e8be74"/><path d="M66 19c-6 0-12 4-14 7 5 2 11 0 14-7z" fill="#e8be74"/><circle cx="42" cy="24" r="3" fill="#80664a"/></svg><span class="loader-monogram">T <i>&</i> S</span><span class="loader-petal p1"></span><span class="loader-petal p2"></span><span class="loader-petal p3"></span><span class="loader-petal p4"></span></div><p class="loader-couple">TARUN &amp; SHELU &middot; FEB 2027</p><div class="loader-progress" aria-hidden="true"><i id="loader-progress-fill"></i></div><small id="loader-status">Loading wedding memories…</small><div id="loader-actions" class="loader-actions" hidden><button type="button" id="enter-with-music" class="loader-enter-btn">Open Invitation · Play Music ♪</button><button type="button" id="enter-silent" class="loader-silent-btn">Continue without sound</button></div></div>
-
-                <div class="preloader-position loader">
-
-                    <span></span>
-
+            <canvas id="loader-canvas" class="loader-canvas" aria-hidden="true"></canvas>
+            <!-- invitation card wrapper -->
+            <div class="inv-card" id="inv-card">
+                <!-- card outer gatefold wings + wax seal (swing open to reveal card inside) -->
+                <div class="inv-card-doors" aria-hidden="true">
+                    <div class="inv-door inv-door-left">
+                        <span class="inv-door-frame"></span>
+                    </div>
+                    <div class="inv-door inv-door-right">
+                        <span class="inv-door-frame"></span>
+                    </div>
+                    <div class="inv-wax-seal">
+                        <svg class="inv-wax" viewBox="0 0 84 84" aria-hidden="true">
+                            <circle cx="42" cy="42" r="39" fill="#f7eedf" stroke="#c9a875" stroke-width="1.6"/>
+                            <circle cx="42" cy="42" r="32" fill="none" stroke="#c9a875" stroke-width=".9" stroke-dasharray="3 3" opacity=".75"/>
+                            <text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" font-size="20" font-family="Georgia,serif" fill="#70583e">T &amp; S</text>
+                            <text x="50%" y="66%" dominant-baseline="middle" text-anchor="middle" font-size="7" font-family="Raleway,sans-serif" letter-spacing="1.6" fill="#9a7d5c">INVITATION</text>
+                        </svg>
+                    </div>
                 </div>
+                <!-- card inner face (loader content & open buttons) -->
+                <div class="inv-card-front inv-card-inside">
+                    <!-- top decorative border -->
+                    <div class="inv-border-top" aria-hidden="true">
+                        <svg viewBox="0 0 320 24" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0 12 Q40 2 80 12 Q120 22 160 12 Q200 2 240 12 Q280 22 320 12" stroke="#c9a875" stroke-width="1.2" fill="none" opacity=".6"/>
+                            <circle cx="160" cy="12" r="4" fill="#c9a875" opacity=".5"/>
+                        </svg>
+                    </div>
 
+                    <div class="wedding-loader" role="status" aria-label="Loading wedding memories">
+                        <div class="loader-emblem">
+                            <span class="loader-ring"></span>
+                            <span class="loader-ring-inner"></span>
+                            <svg class="loader-flower" viewBox="0 0 84 36" width="68" height="28" aria-hidden="true">
+                                <path d="M42 4c4 7 2 14 0 18-2-4-4-11 0-18z" fill="#e8be74"/>
+                                <path d="M27 10c7 2 12 8 13 12-5 0-11-5-13-12z" fill="#f3b7aa"/>
+                                <path d="M57 10c-7 2-12 8-13 12 5 0 11-5 13-12z" fill="#f3b7aa"/>
+                                <path d="M18 19c6 0 12 4 14 7-5 2-11 0-14-7z" fill="#e8be74"/>
+                                <path d="M66 19c-6 0-12 4-14 7 5 2 11 0 14-7z" fill="#e8be74"/>
+                                <circle cx="42" cy="24" r="3" fill="#80664a"/>
+                            </svg>
+                            <span class="loader-monogram">T <i>&</i> S</span>
+                            <span class="loader-petal p1"></span>
+                            <span class="loader-petal p2"></span>
+                            <span class="loader-petal p3"></span>
+                            <span class="loader-petal p4"></span>
+                        </div>
+                        <p class="loader-couple">TARUN &amp; SHELU &middot; FEB 2027</p>
+                        <div class="loader-progress" aria-hidden="true"><i id="loader-progress-fill"></i></div>
+                        <small id="loader-status">Loading wedding memories…</small>
+                        <div id="loader-actions" class="loader-actions" hidden>
+                            <button type="button" id="enter-with-music" class="loader-enter-btn">Open Invitation · Play Music ♪</button>
+                            <button type="button" id="enter-silent" class="loader-silent-btn">Continue without sound</button>
+                        </div>
+                    </div>
+
+                    <!-- bottom decorative border -->
+                    <div class="inv-border-bottom" aria-hidden="true">
+                        <svg viewBox="0 0 320 24" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0 12 Q40 22 80 12 Q120 2 160 12 Q200 22 240 12 Q280 2 320 12" stroke="#c9a875" stroke-width="1.2" fill="none" opacity=".6"/>
+                            <circle cx="160" cy="12" r="4" fill="#c9a875" opacity=".5"/>
+                        </svg>
+                    </div>
+                </div>
             </div>
 
+            <div id="preloader-status" style="display:none">
+                <div class="preloader-position loader"><span></span></div>
+            </div>
         </div>
 
         <script>setTimeout(function(){if(!window.__weddingLoaderControlled){var p=document.getElementById('preloader'),b=document.querySelector('.preloader-bg');if(p)p.style.display='none';if(b)b.style.display='none';}},8000);</script>
@@ -290,13 +347,98 @@
 
         <!-- home end -->
 
+        <!-- Interactive Patrika Scroll Unroll (directly after hero) -->
+        <section id="save-the-date" class="site-section patrika-section">
+            <div id="scroll-ambient-petals" class="scroll-ambient-petals" aria-hidden="true"></div>
+            <canvas id="date-burst-canvas" class="patrika-confetti-canvas" aria-hidden="true"></canvas>
 
+            <div class="patrika-wrap">
+                <span class="site-eyebrow patrika-kicker">SHUBH PATRIKA · SAVE THE DATE</span>
 
+                <div id="wedding-scroll" class="wedding-scroll" data-unlocked="false">
+                    <!-- Top golden wooden roller bar -->
+                    <div class="scroll-roller scroll-roller-top" aria-hidden="true">
+                        <span class="roller-cap left"></span>
+                        <span class="roller-bar"></span>
+                        <span class="roller-cap right"></span>
+                    </div>
 
+                    <!-- Viewport mask clipped vertically by drag physics -->
+                    <div id="scroll-paper-viewport" class="scroll-paper-viewport">
+                        <div id="scroll-paper-inner" class="scroll-parchment">
+                            <!-- 4 Corner floral motifs -->
+                            <svg class="patrika-corner tl" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 38C4 18 18 4 38 4M4 26c10 0 22-12 22-22M10 10c5 0 9 4 9 9-5 0-9-4-9-9zm8-4c3 0 6 3 6 6-3 0-6-3-6-6zm-12 12c3 0 6 3 6 6-3 0-6-3-6-6z" fill="none" stroke="#c49a52" stroke-width="1.35" stroke-linecap="round"/></svg>
+                            <svg class="patrika-corner tr" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 38C4 18 18 4 38 4M4 26c10 0 22-12 22-22M10 10c5 0 9 4 9 9-5 0-9-4-9-9zm8-4c3 0 6 3 6 6-3 0-6-3-6-6zm-12 12c3 0 6 3 6 6-3 0-6-3-6-6z" fill="none" stroke="#c49a52" stroke-width="1.35" stroke-linecap="round"/></svg>
+                            <svg class="patrika-corner bl" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 38C4 18 18 4 38 4M4 26c10 0 22-12 22-22M10 10c5 0 9 4 9 9-5 0-9-4-9-9zm8-4c3 0 6 3 6 6-3 0-6-3-6-6zm-12 12c3 0 6 3 6 6-3 0-6-3-6-6z" fill="none" stroke="#c49a52" stroke-width="1.35" stroke-linecap="round"/></svg>
+                            <svg class="patrika-corner br" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 38C4 18 18 4 38 4M4 26c10 0 22-12 22-22M10 10c5 0 9 4 9 9-5 0-9-4-9-9zm8-4c3 0 6 3 6 6-3 0-6-3-6-6zm-12 12c3 0 6 3 6 6-3 0-6-3-6-6z" fill="none" stroke="#c49a52" stroke-width="1.35" stroke-linecap="round"/></svg>
 
+                            <div class="patrika-inner-frame">
+                                <svg class="patrika-lotus" viewBox="0 0 80 28" width="68" height="24" aria-hidden="true">
+                                    <path d="M40 3c4 6 2 13 0 17-2-4-4-11 0-17z" fill="#d9a657"/>
+                                    <path d="M27 8c6 2 10 8 11 11-5 0-9-5-11-11z" fill="#e4949c"/>
+                                    <path d="M53 8c-6 2-10 8-11 11 5 0 9-5 11-11z" fill="#e4949c"/>
+                                    <path d="M16 15c6 0 11 4 13 7-5 1-10-1-13-7z" fill="#d9a657"/>
+                                    <path d="M64 15c-6 0-11 4-13 7 5 1 10-1 13-7z" fill="#d9a657"/>
+                                    <circle cx="40" cy="23" r="2.2" fill="#8b3a3a"/>
+                                </svg>
 
+                                <p class="patrika-eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p>
+                                <h2 class="patrika-couple" data-couple-heading>Tarun &amp; Shelu</h2>
+                                <p id="scroll-main-date" class="patrika-date">8 – 13 February 2027</p>
+                                <p id="scroll-main-day" class="patrika-day">Monday to Saturday · Auspicious Week</p>
+                                <p id="scroll-main-venue" class="patrika-venue">With family · Venue details below</p>
 
+                                <div id="date-reveal-grid" class="date-reveal-grid">
+                                    <a href="#services" class="dr-event" style="--di:0" data-en-name="Mata Poojan" data-hi-name="माता पूजन"><span class="dr-name">Mata Poojan</span><span class="dr-date">Feb 8</span></a>
+                                    <a href="#services" class="dr-event" style="--di:1" data-en-name="Haldi" data-hi-name="हल्दी"><span class="dr-name">Haldi</span><span class="dr-date">Feb 9</span></a>
+                                    <a href="#services" class="dr-event" style="--di:2" data-en-name="Mehendi" data-hi-name="मेहंदी"><span class="dr-name">Mehendi</span><span class="dr-date">Feb 10</span></a>
+                                    <a href="#services" class="dr-event" style="--di:3" data-en-name="Ganga Poojan" data-hi-name="गंगा पूजन"><span class="dr-name">Ganga Poojan</span><span class="dr-date">Feb 11</span></a>
+                                    <a href="#services" class="dr-event" style="--di:4" data-en-name="Mahila Sangeet Night" data-hi-name="महिला संगीत नाइट"><span class="dr-name">Mahila Sangeet Night</span><span class="dr-date">Feb 13</span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
+                    <!-- Bottom draggable golden wooden roller + silk latkan -->
+                    <div id="scroll-roller-bottom" class="scroll-roller scroll-roller-bottom" role="group" aria-label="Scroll handle">
+                        <span class="roller-cap left" aria-hidden="true"></span>
+                        <span class="roller-bar" aria-hidden="true"></span>
+                        <button type="button" id="date-reveal-btn" class="scroll-pull-pill" aria-expanded="false">
+                            <span class="pull-arrow" aria-hidden="true">↓</span>
+                            <span class="pull-label">Pull down or tap to unroll patrika</span>
+                        </button>
+                        <span class="roller-cap right" aria-hidden="true"></span>
+
+                        <!-- Hanging silk tassel (latkan) rotated by drag velocity -->
+                        <div id="scroll-latkan" class="scroll-latkan" aria-hidden="true">
+                            <svg viewBox="0 0 46 76" width="40" height="66">
+                                <line x1="23" y1="0" x2="23" y2="16" stroke="#c89a4b" stroke-width="2.6"/>
+                                <circle cx="23" cy="18" r="5" fill="#d9b265" stroke="#8a6227" stroke-width="1"/>
+                                <circle cx="23" cy="18" r="2" fill="#fff7e2"/>
+                                <path d="M16 23 L30 23 L32 30 L14 30 Z" fill="#b43c4d" stroke="#d9b265" stroke-width="1"/>
+                                <path d="M15 30 L9 72 M19 30 L16 74 M23 30 L23 75 M27 30 L30 74 M31 30 L37 72" stroke="#c44557" stroke-width="2.4" stroke-linecap="round"/>
+                                <path d="M17 30 L13 68 M25 30 L28 69" stroke="#e5ba6a" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Staggered Reveal below scroll once unlocked -->
+                <div id="scroll-unlocked-extras" class="scroll-extras" aria-live="polite" hidden>
+                    <p id="countdown-heading" class="countdown-heading">Counting down to the celebrations</p>
+                    <div id="wedding-countdown" class="countdown-grid">
+                        <div class="countdown-box"><strong id="cd-days">00</strong><span>DAYS</span></div>
+                        <div class="countdown-box"><strong id="cd-hrs">00</strong><span>HRS</span></div>
+                        <div class="countdown-box"><strong id="cd-min">00</strong><span>MIN</span></div>
+                        <div class="countdown-box"><strong id="cd-sec">00</strong><span>SEC</span></div>
+                    </div>
+                    <div class="cal-actions">
+                        <button type="button" id="add-to-calendar-btn" class="site-button cal-btn-primary">Add to Calendar</button>
+                        <a id="gcal-link" class="site-button secondary cal-btn-gcal" href="#services" target="_blank" rel="noopener">Google Calendar ↗</a>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <!-- about start -->
 
@@ -308,7 +450,7 @@
  <article class="couple-card"><img data-site-photo="bridePhoto" src="img/wedding/mehendi.svg" alt="Decorative illustration for the bride" loading="lazy"><div><span class="site-eyebrow">THE BRIDE</span><h3 data-couple="bride-name">Shelu Patidar</h3><details><summary>A little about Shelu</summary><p data-couple="bride-bio"></p><p data-story="memories"></p></details></div></article>
  </div>
  </section>
- <section id="services" class="site-section events-section"><header class="section-heading-new"><div><span class="site-eyebrow">SAVE THESE BEAUTIFUL DAYS</span><h2>Let&#8217;s celebrate</h2></div><p id="event-range"></p></header><div id="wedding-events"></div></section>
+ <section id="services" class="site-section events-section"><header class="section-heading-new"><div><span class="site-eyebrow">SAVE THESE BEAUTIFUL DAYS</span><h2>Let&#8217;s celebrate</h2></div><p id="event-range"></p></header><div id="events-carousel" class="events-carousel"><div id="wedding-events"></div><div class="events-controls"><button type="button" class="ev-nav ev-prev" aria-label="Previous celebration">&#8249;</button><div id="events-dots" class="events-dots" role="tablist" aria-label="Choose a celebration"></div><button type="button" class="ev-nav ev-next" aria-label="Next celebration">&#8250;</button></div></div></section>
  <section id="works" class="site-section memories-section"><header class="section-heading-new"><div><span class="site-eyebrow" data-love-eyebrow>OUR FAVOURITE LITTLE MOMENTS</span><h2 data-love-heading>Love, in pictures</h2></div><a href="diary.html" class="site-text-link">All memories</a></header><div id="selected-gallery" class="selected-gallery"></div><p id="gallery-note" class="quiet-note"></p></section>
  <section id="public-moments" class="site-section family-section"><header class="section-heading-new"><div><span class="site-eyebrow">FROM OUR FAMILY &amp; FRIENDS</span><h2>Through your eyes</h2></div><a class="site-button" href="admin.html">Share a photo</a></header><p>Every laugh, every little celebration, every memory from our favourite people. Explore the photographs and daily albums on our dedicated memories page.</p><a class="site-button secondary" href="diary.html">View all shared memories</a></section>
  <section id="contact" class="site-section contact-section"><img data-site-photo="venuePhoto" src="img/wedding/sangeet.svg" alt="Decorative celebration illustration" loading="lazy"><div><span class="site-eyebrow">WE CAN&#8217;T WAIT TO SEE YOU</span><h2>Come celebrate with us</h2><p id="venue-details">Venue details coming soon.</p><p id="map-details"></p><p id="family-contact">Family contact coming soon.</p><p id="rsvp-summary" class="quiet-note">RSVP details coming soon.</p><a class="contact-modal-launcher site-button" href="#">RSVP details</a></div><div id="venue-map" class="venue-map" hidden><h3>Find the venue</h3><iframe title="Wedding venue map" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>

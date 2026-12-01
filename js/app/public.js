@@ -2,8 +2,10 @@ import {initializeExperience} from './experience.js';
 import {runtime, demoMode} from './config.js';
 import {api, defaults} from './store.js';
 import {mountCollage} from './collage.js';
+import {initializeLoaderCinema, initializeCinema} from './cinema.js';
 const fallbackPhotos = [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(n=>'img/heroimgs/web/img'+n+'.jpg');
 const collage = mountCollage(document.getElementById('viewport'),document.getElementById('wall'),fallbackPhotos);
+initializeLoaderCinema();
 window.WEDDING = defaults();
 // Load editable content before starting the template, with a short offline fallback.
 try {
@@ -35,3 +37,5 @@ for(const src of ['js/wedding.js','js/basex-wall.js']){
 }
 
 initializeExperience(window.WEDDING);
+// Bootstrap cinematic animations and dynamic date reveal
+initializeCinema(window.WEDDING);
